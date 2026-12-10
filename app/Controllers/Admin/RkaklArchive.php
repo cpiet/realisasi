@@ -50,6 +50,52 @@ class RkaklArchive extends BaseController
         ]);
     }
 
+    public function inspect()
+    {
+        $adkFile = $this->request->getFile('adk_file');
+        if (!$adkFile || !$adkFile->isValid()) {
+            return $this->response->setJSON([
+                'success' => false,
+                'message' => 'File ADK tidak valid.',
+                'csrf'    => csrf_hash(),
+            ]);
+        }
+
+        try {
+            $parser = new RkaklAdkParser();
+            $parsed = $parser->parseArchive($adkFile->getTempName());
+        } catch (\Throwable $e) {
+            return $this->response->setJSON([
+                'success' => false,
+                'message' => $e->getMessage(),
+                'csrf'    => csrf_hash(),
+            ]);
+        }
+
+        $existing = null;
+        foreach ($this->repo->getYearlyComparison() as $snap) {
+            if ((int)$snap['year'] === (int)$parsed['year']) {
+                $existing = [
+                    'id'             => (int)$snap['id'],
+                    'revision_label' => $snap['revision_label'],
+                    'total_pagu'     => (float)$snap['total_pagu'],
+                    'created_at'     => $snap['created_at'],
+                ];
+                break;
+            }
+        }
+
+        return $this->response->setJSON([
+            'success'         => true,
+            'year'            => $parsed['year'],
+            'satker_code'     => $parsed['satker_code'],
+            'item_count'      => count($parsed['items']),
+            'totals'          => $parsed['totals'],
+            'existing_latest' => $existing,
+            'csrf'            => csrf_hash(),
+        ]);
+    }
+
     public function upload()
     {
         $adkFile = $this->request->getFile('adk_file');

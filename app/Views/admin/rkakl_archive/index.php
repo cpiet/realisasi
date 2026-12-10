@@ -381,8 +381,12 @@
         <div class="modal-body p-4 d-flex flex-column gap-3">
           <div>
             <label class="form-label fw-semibold small">1. File ADK Asli SAKTI (.s24 / .s25 / .s26 / .s27 / .zip) <span class="text-danger">*</span></label>
-            <input type="file" name="adk_file" class="form-control" required>
-            <div class="form-text">Tahun anggaran dan seluruh item belanja akan dibaca otomatis dari file ADK.</div>
+            <input type="file" name="adk_file" id="adkFileInput" class="form-control" required>
+            <div class="form-text">Saat file dipilih, aplikasi otomatis mengecek Tahun Anggaran &amp; rincian pagu di dalamnya sebelum disimpan.</div>
+          </div>
+
+          <!-- Auto-Inspect Preview Box -->
+          <div id="adkInspectBox" class="p-3 rounded-3 border" style="display: none; background: var(--apple-blue-tint); border-color: var(--apple-blue-border) !important; font-size: 12.5px;">
           </div>
 
           <div>
@@ -425,6 +429,70 @@
 <?php if (!empty($comparison)): ?>
 <script>
 document.addEventListener('DOMContentLoaded', () => {
+  // Auto-inspect ADK file on selection
+  const adkInput = document.getElementById('adkFileInput');
+  const inspectBox = document.getElementById('adkInspectBox');
+  if (adkInput && inspectBox) {
+    adkInput.addEventListener('change', function () {
+      const file = this.files && this.files[0];
+      if (!file) {
+        inspectBox.style.display = 'none';
+        return;
+      }
+
+      inspectBox.style.display = 'block';
+      inspectBox.innerHTML = '<div class="d-flex align-items-center gap-2 text-primary"><span class="spinner-border spinner-border-sm"></span> <span>Mendeteksi tahun anggaran dan isi file ADK...</span></div>';
+
+      const form = adkInput.closest('form');
+      const csrfInput = form ? form.querySelector('input[name="<?= csrf_token() ?>"]') : null;
+
+      const fd = new FormData();
+      fd.append('adk_file', file);
+      if (csrfInput) {
+        fd.append(csrfInput.name, csrfInput.value);
+      }
+
+      fetch('<?= base_url('admin/rkakl-archive/inspect') ?>', {
+        method: 'POST',
+        body: fd,
+        headers: { 'X-Requested-With': 'XMLHttpRequest' }
+      })
+        .then(r => r.json())
+        .then(res => {
+          if (res.csrf && csrfInput) {
+            csrfInput.value = res.csrf;
+          }
+          if (!res.success) {
+            inspectBox.innerHTML = '<div class="text-danger fw-semibold"><i class="bi bi-exclamation-triangle-fill me-1"></i> ' + (res.message || 'Gagal membaca ADK.') + '</div>';
+            return;
+          }
+
+          const fmt = (n) => 'Rp ' + Math.round(n || 0).toLocaleString('id-ID');
+          let existHtml = '<span class="badge bg-success ms-1">Tahun Baru (Belum ada arsip)</span>';
+          if (res.existing_latest) {
+            existHtml = '<span class="badge bg-warning text-dark ms-1">Sudah ada versi aktif: ' + res.existing_latest.revision_label + ' (' + fmt(res.existing_latest.total_pagu) + ')</span>';
+          }
+
+          inspectBox.innerHTML = `
+            <div class="d-flex justify-content-between align-items-center flex-wrap gap-1 mb-2">
+              <span class="badge bg-primary font-monospace" style="font-size: 13px;">Terdeteksi: T.A. ${res.year}</span>
+              <span class="text-muted small font-monospace">Satker ${res.satker_code} · ${res.item_count.toLocaleString('id-ID')} item</span>
+            </div>
+            <div class="mb-2">${existHtml}</div>
+            <div class="row g-1 text-muted" style="font-size: 11.5px;">
+              <div class="col-6">Pegawai (51): <strong class="text-reset font-monospace">${fmt(res.totals['51'])}</strong></div>
+              <div class="col-6">Barang (52): <strong class="text-reset font-monospace">${fmt(res.totals['52'])}</strong></div>
+              <div class="col-6">Modal (53): <strong class="text-reset font-monospace">${fmt(res.totals['53'])}</strong></div>
+              <div class="col-6">Total Pagu: <strong class="text-primary font-monospace">${fmt(res.totals['all'])}</strong></div>
+            </div>
+          `;
+        })
+        .catch(() => {
+          inspectBox.innerHTML = '<div class="text-muted">Gagal melakukan pratinjau otomatis, Anda tetap dapat langsung klik Proses &amp; Arsipkan.</div>';
+        });
+    });
+  }
+
   const ctx = document.getElementById('rkaklCompareChart');
   if (!ctx || typeof Chart === 'undefined') return;
 
