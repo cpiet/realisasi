@@ -58,6 +58,15 @@ $routes->group('admin', ['filter' => 'auth'], static function ($routes) {
         $routes->post('settings/save-targets', 'Admin\Settings::saveTargets');
         $routes->post('settings/save-pagu-dipa', 'Admin\Settings::savePaguDipa');
         $routes->get('settings/export-excel', 'Admin\Settings::exportExcel');
+
+        // Arsip & Komparasi RKAKL Multi-Tahun (ADK SAKTI)
+        $routes->get('rkakl-archive', 'Admin\RkaklArchive::index');
+        $routes->post('rkakl-archive/upload', 'Admin\RkaklArchive::upload');
+        $routes->post('rkakl-archive/set-latest/(:num)', 'Admin\RkaklArchive::setLatest/$1');
+        $routes->post('rkakl-archive/delete/(:num)', 'Admin\RkaklArchive::delete/$1');
+        $routes->get('rkakl-archive/pdf/(:num)', 'Admin\RkaklArchive::downloadPdf/$1');
+        $routes->get('rkakl-archive/diff', 'Admin\RkaklArchive::diff');
+        $routes->get('rkakl-archive/export-excel', 'Admin\RkaklArchive::exportExcel');
     });
 
     $routes->group('', ['filter' => 'role:admin'], static function ($routes) {

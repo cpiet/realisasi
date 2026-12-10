@@ -175,7 +175,7 @@
 
             <?php if ($canOperate): ?>
               <!-- 2. Perencanaan (Dropdown) -->
-              <?php $isPerencanaanActive = str_starts_with(uri_string(), 'admin/pagu') || str_starts_with(uri_string(), 'admin/rpa'); ?>
+              <?php $isPerencanaanActive = str_starts_with(uri_string(), 'admin/pagu') || str_starts_with(uri_string(), 'admin/rpa') || str_starts_with(uri_string(), 'admin/rkakl-archive'); ?>
               <div class="dropdown">
                 <button class="dropdown-toggle <?= $isPerencanaanActive ? 'active' : '' ?>" type="button" data-simran-dropdown="true" aria-expanded="false">
                   <i class="bi bi-bank"></i>
@@ -193,6 +193,13 @@
                     <a class="dropdown-item <?= str_starts_with(uri_string(), 'admin/rpa') ? 'active' : '' ?>" href="<?= base_url('admin/rpa' . $yParam) ?>">
                       <div class="fw-semibold"><i class="bi bi-table me-2 text-warning"></i> Rencana Penarikan (RPA)</div>
                       <div class="small text-muted ps-4">Spreadsheet bulanan &amp; impor dokumen DIPA</div>
+                    </a>
+                  </li>
+                  <li><hr class="dropdown-divider"></li>
+                  <li>
+                    <a class="dropdown-item <?= str_starts_with(uri_string(), 'admin/rkakl-archive') ? 'active' : '' ?>" href="<?= base_url('admin/rkakl-archive') ?>">
+                      <div class="fw-semibold"><i class="bi bi-archive me-2 text-info"></i> Arsip &amp; Komparasi RKAKL</div>
+                      <div class="small text-muted ps-4">Database ADK SAKTI lintas tahun &amp; revisi</div>
                     </a>
                   </li>
                 </ul>
