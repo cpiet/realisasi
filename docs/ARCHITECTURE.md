@@ -52,6 +52,7 @@ SIMRAN dibangun dengan menerapkan pola arsitektur **Model-View-Controller (MVC)*
                       |   writable/database/        |
                       |   - simran.sqlite           |
                       |   - sbm.sqlite              |
+                      |   - rkakl_archive.sqlite    |
                       +-----------------------------+
 ```
 
@@ -70,11 +71,15 @@ SIMRAN dibangun dengan menerapkan pola arsitektur **Model-View-Controller (MVC)*
 - **`Activities.php`**: Menangani daftar kegiatan DIPA, pagu per kegiatan, dan progres serapan.
 - **`ActivityDescriptions.php`**: Menangani pencatatan uraian dan detail sub-kegiatan.
 - **`Admin/Rpa.php`**: Mengatur data rencana penarikan dana bulanan, upload dan parsing file Excel RPA, serta kalkulasi per komponen belanja.
+- **`Admin/RkaklArchive.php`**: Mengelola arsip RKAKL multi-tahun (upload ADK SAKTI/PDF, deteksi tahun otomatis, manajemen revisi, diff snapshot, pencarian lintas tahun, dan export Excel).
 - **`Admin/Ikpa.php`**: Mengatur data histori capaian IKPA bulanan dan parsing PDF IKPA dari OM-SPAN / SAKTI.
+- **`AccountCodes.php`**: Menyajikan Kamus Kode Akun Belanja BAS (46 akun, perbandingan kesalahan umum, 15 kasus Divhumas, dan kuis interaktif).
 - **`Sbm.php`**: Menyajikan katalog dan pencarian tarif regulasi Standar Biaya Masukan (PMK 39/2024, 32/2025, 54/2026).
 
 ### C. Services (Business Logic)
 - **`RpaExcelParser.php`**: Mengurai lembar kerja Microsoft Excel format RPA DIPA, mendeteksi header secara dinamis, mengekstrak nilai rencana per bulan (Januari - Desember), serta melakukan validasi integritas total nominal.
+- **`RkaklAdkParser.php`**: Mengekstrak arsip ADK SAKTI (`.s20`–`.s27` RAR5/ZIP) dan membaca VFPData XML (`d_soutput`, `d_kmpnen`, `d_skmpnen`, `d_item`), mengelompokkan baris sub-judul (`item_group`), dan menghitung total per jenis belanja.
+- **`RkaklPdfParser.php`**: Mengurai dokumen PDF RKAKL berbasis teks (era 2019 ke bawah) menjadi struktur item yang seragam dengan ADK.
 - **`IkpaPdfParser.php`**: Melakukan ekstraksi teks pada dokumen laporan capaian IKPA berformat PDF.
 - **`LraImportService.php`**: Memproses impor Laporan Realisasi Anggaran (LRA).
 
@@ -115,6 +120,11 @@ Database utama disimpan dalam format SQLite pada berkas `writable/database/simra
 
 #### 5. `realizations`
 - Menyimpan data transaksi realisasi belanja riil yang diimpor dari SP2D / LRA SAKTI.
+
+### Database Arsip RKAKL (`writable/database/rkakl_archive.sqlite`, Mode WAL)
+- **`rkakl_snapshots`**: Menyimpan metadata arsip per tahun & versi revisi (`year`, `revision_label`, `is_latest`, `total_51/52/53/pagu`, `pdf_filename`).
+- **`rkakl_items`**: Menyimpan rincian item belanja per snapshot lengkap dengan hirarki (`kdprogram`, `kdgiat`, `kdoutput`, `kdsoutput`, `kdkmpnen`, `kdskmpnen`, `kdakun`, `item_group`, `nmitem`, `volkeg`, `satkeg`, `hargasat`, `jumlah`, `rphblokir`).
+- **`rkakl_logs`**: Mencatat riwayat upload revisi, overwrite, rollback versi aktif, dan penghapusan arsip.
 
 ---
 

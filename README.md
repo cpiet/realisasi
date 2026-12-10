@@ -89,6 +89,13 @@ Aplikasi ini telah dioptimalkan untuk performa tinggi dengan arsitektur **Zero-C
 - **15 Studi Kasus Riil Divhumas Polri**: Skenario nyata operasional Bagrenmin, Biro Penmas, Biro Multimedia, dan Biro PID.
 - **10 Soal Kuis Interaktif**: Uji pemahaman kode akun bagi operator dan staf perencana dengan penilaian instan dan pembahasan.
 
+### 10. 🗄️ Arsip & Komparasi RKAKL Multi-Tahun (ADK SAKTI & PDF)
+- **Parser ADK Asli SAKTI (`.s20`–`.s27` / `.zip`)**: Ekstraksi otomatis arsip RAR5/ZIP berisi file XML (`d_soutput`, `d_kmpnen`, `d_skmpnen`, `d_item`) hingga level rincian item, volume, harga satuan, dan blokir.
+- **Parser PDF RKAKL Lama (2019 ke bawah) & Input Ringkas PDF Scan**: Mendukung dokumen PDF berbasis teks (seperti `RKAKL_2019.pdf`) secara otomatis maupun input ringkas untuk PDF hasil scan.
+- **Deteksi Tahun Otomatis (Live Preview)**: Saat memilih file ADK/PDF, sistem langsung mendeteksi Tahun Anggaran, Kode Satker, jumlah item, dan ringkasan pagu 51/52/53 sebelum disimpan.
+- **Versioning (Revisi Baru & Overwrite) + Diff**: Simpan histori revisi/pemotongan anggaran, aktifkan kembali versi lama (*rollback*), catat log perubahan, dan bandingkan selisih antar revisi/tahun.
+- **Komparasi Eksekutif & Pencarian Multi-Kata**: Grafik tren Belanja 51/52/53 lintas tahun, pencarian multi-kata kunci (misal: `ATK, kertas` atau `kamera, podcast`), ringkasan otomatis per tahun, dan Export Excel.
+
 ---
 
 ## 🛠 Teknologi yang Digunakan
@@ -113,7 +120,8 @@ realisasi/
 ├── app/
 │   ├── Config/              # Konfigurasi sistem, routing, filters, database
 │   ├── Controllers/         # Controller utama & modul Admin
-│   │   ├── Admin/           # Controller RPA, IKPA, Imports, Settings, Users
+│   │   ├── Admin/           # Controller RPA, RkaklArchive, IKPA, Imports, Settings, Users
+│   │   ├── AccountCodes.php # Kamus Kode Akun Belanja (BAS)
 │   │   ├── Activities.php   # Manajemen Kegiatan
 │   │   ├── ActivityDescriptions.php # Modul Uraian Kegiatan
 │   │   ├── Auth.php         # Login, Logout, Autentikasi PIN
@@ -123,10 +131,10 @@ realisasi/
 │   │   ├── Migrations/      # Migrasi tabel, kolom PIN 6 digit, token
 │   │   └── Seeds/           # Seeder data awal SIMRAN
 │   ├── Filters/             # Filter autentikasi, role, dan FiscalYearFilter
-│   ├── Libraries/           # Helper data JSON SBM (PMK 39, 32, 54)
-│   ├── Models/              # Model data CodeIgniter 4
-│   ├── Services/            # Parser Excel RPA, Parser PDF IKPA, LRA Service
-│   └── Views/               # Tampilan UI Blade-like PHP
+│   ├── Libraries/           # Helper JSON SBM, Kamus Akun, & RkaklArchiveDb
+│   ├── Models/              # Model data, AccountCodeRepository, RkaklArchiveRepository
+│   ├── Services/            # RpaExcelParser, RkaklAdkParser, RkaklPdfParser, IkpaPdfParser
+│   └── Views/               # Tampilan UI PHP & partials (workflow_stepper)
 ├── docs/                    # Dokumentasi lengkap sistem
 │   ├── ARCHITECTURE.md      # Arsitektur sistem & skema data
 │   ├── DEPLOYMENT.md        # Panduan deployment hosting & server
@@ -137,9 +145,10 @@ realisasi/
 │   └── js/                  # bootstrap.bundle, chart.umd, simran-dashboard
 ├── writable/                # File yang dapat ditulis aplikasi
 │   ├── cache/               # Cache aplikasi
-│   ├── database/            # Lokasi file simran.sqlite & sbm.sqlite
+│   ├── database/            # simran.sqlite, sbm.sqlite, rkakl_archive.sqlite
 │   ├── logs/                # Log error CodeIgniter
-│   └── session/             # Session file handler
+│   ├── session/             # Session file handler
+│   └── uploads/             # Lampiran PDF arsip RKAKL (rkakl_pdfs/)
 ├── .env.example             # Template konfigurasi environment
 ├── .htaccess                # Konfigurasi rewrite Apache
 ├── composer.json            # Daftar dependensi paket PHP

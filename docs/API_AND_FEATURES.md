@@ -36,16 +36,25 @@ Dokumen ini mendokumentasikan rute URL, endpoint kontroler, filter middleware, d
 | :--- | :--- | :--- | :--- |
 | `GET` | `/admin/rpa` | `Admin\Rpa::index` | Tampilan matriks tabel RPA bulanan |
 | `GET` | `/admin/rpa/detail/(:num)` | `Admin\Rpa::detail/$1` | Rincian RPA per kegiatan |
-| `POST` | `/admin/rpa/import` | `Admin\Rpa::importExcel` | Upload & eksekusi impor file Excel RPA |
+| `POST` | `/admin/rpa/import` | `Admin\Rpa::import` | Upload & eksekusi impor file Excel RPA |
+| `GET` | `/admin/rkakl-archive` | `Admin\RkaklArchive::index` | Komparasi lintas tahun, pencarian multi-kata, & riwayat arsip RKAKL |
+| `POST` | `/admin/rkakl-archive/inspect` | `Admin\RkaklArchive::inspect` | Deteksi otomatis tahun anggaran & pagu file ADK/PDF sebelum simpan |
+| `POST` | `/admin/rkakl-archive/upload` | `Admin\RkaklArchive::upload` | Upload & parse ADK SAKTI (`.sXX`/`.zip`) atau PDF RKAKL lama |
+| `POST` | `/admin/rkakl-archive/upload-manual` | `Admin\RkaklArchive::uploadManual` | Simpan ringkasan pagu 51/52/53 + lampiran PDF hasil scan |
+| `POST` | `/admin/rkakl-archive/set-latest/(:num)` | `Admin\RkaklArchive::setLatest/$1` | Aktifkan kembali snapshot revisi lama (*rollback*) |
+| `POST` | `/admin/rkakl-archive/delete/(:num)` | `Admin\RkaklArchive::delete/$1` | Hapus snapshot arsip tertentu |
+| `GET` | `/admin/rkakl-archive/pdf/(:num)` | `Admin\RkaklArchive::downloadPdf/$1` | Unduh lampiran PDF arsip RKAKL |
+| `GET` | `/admin/rkakl-archive/diff` | `Admin\RkaklArchive::diff` | Bandingkan selisih item antar revisi atau antar tahun |
+| `GET` | `/admin/rkakl-archive/export-excel` | `Admin\RkaklArchive::exportExcel` | Ekspor hasil filter/pencarian arsip RKAKL ke `.xlsx` |
 | `GET` | `/admin/ikpa` | `Admin\Ikpa::index` | Pengelolaan data dan grafik IKPA |
 | `POST` | `/admin/ikpa/import-pdf` | `Admin\Ikpa::importPdf` | Ekstraksi dan simpan capaian IKPA dari PDF |
-| `GET` | `/admin/realizations` | `Admin\Realizations::index` | Pengelolaan data transaksi realisasi belanja |
-| `GET` | `/admin/imports` | `Admin\Imports::index` | Halaman upload berkas LRA / SP2D |
+| `GET` | `/admin/realisasi` | `Admin\Realizations::index` | Pengelolaan data transaksi realisasi belanja |
+| `GET` | `/admin/import` | `Admin\Imports::index` | Halaman upload berkas LRA / SP2D |
 | `GET` | `/admin/users` | `Admin\Users::index` | Manajemen pengguna & setelan PIN 6 digit |
-| `POST` | `/admin/users/create` | `Admin\Users::create` | Tambah pengguna baru |
-| `POST` | `/admin/users/update/(:num)`| `Admin\Users::update/$1` | Perbarui data / role pengguna |
-| `POST` | `/admin/users/set-pin/(:num)`| `Admin\Users::setPin/$1` | Setel / reset PIN 6 digit pengguna |
-| `GET` | `/admin/settings/pagu` | `Admin\Settings::pagu` | Konfigurasi target serapan per triwulan |
+| `GET` | `/admin/pagu` | `Admin\Settings::paguDipa` | Konfigurasi Pagu DIPA (51/52/53) & target serapan triwulanan |
+| `GET` | `/admin/settings` | `Admin\Settings::index` | Pengaturan tahun anggaran, identitas satker, & backup SQLite |
+| `GET` | `/admin/settings/backup-rkakl` | `Admin\Settings::backupRkaklArchive` | Unduh backup database `rkakl_archive.sqlite` |
+| `GET` | `/admin/settings/backup-all` | `Admin\Settings::backupAll` | Unduh ZIP backup lengkap (`simran`, `sbm`, & `rkakl_archive`) |
 
 ---
 

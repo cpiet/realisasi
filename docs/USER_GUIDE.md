@@ -93,14 +93,32 @@ Modul SBM berfungsi sebagai acuan resmi standar tarif biaya perjalanan dinas, ho
 
 ---
 
-## 7. Pengaturan Sistem & Manajemen Pengguna
+## 7. Modul Arsip & Komparasi RKAKL Multi-Tahun
+
+Modul ini digunakan untuk mengarsipkan dokumen RKAKL dari tahun ke tahun (`2019` ke bawah dalam bentuk PDF maupun `2020–2027+` dalam bentuk file ADK SAKTI `.s20`–`.s27`):
+
+1. **Upload ADK / PDF RKAKL**:
+   - Buka **Perencanaan → Arsip & Komparasi RKAKL → Upload Arsip RKAKL**.
+   - Pilih file `.s24`/`.s25`/`.s26`/`.s27`/`.zip` atau `.pdf` (untuk RKAKL teks 2019 ke bawah). Sistem otomatis mendeteksi **Tahun Anggaran** dan rincian pagu sebelum disimpan.
+   - Jika tahun tersebut sudah ada di database, pilih **Simpan sebagai Revisi Baru** (menyimpan histori revisi/pemotongan) atau **Overwrite Versi Aktif Terbaru**.
+   - Untuk dokumen lama hasil *scan* gambar, gunakan tab **Input Ringkas (PDF Scan)**.
+2. **Komparasi Eksekutif & Pencarian Lintas Tahun**:
+   - Tabel dan grafik atas menampilkan tren **Belanja Pegawai (51), Barang (52), dan Modal (53)** lintas tahun beserta persentase naik/turun (YoY).
+   - Gunakan kotak pencarian dengan **multi-kata kunci** dipisah koma (misal: `ATK, kertas` atau `kamera, studio`) untuk langsung melihat total nominal dan tahun pengadaannya.
+   - Klik **Bandingkan Revisi / Tahun** untuk melihat item yang ditambah, dihapus, atau dipotong antar revisi/tahun.
+
+---
+
+## 8. Pengaturan Sistem & Manajemen Pengguna
 
 *(Hanya dapat diakses oleh akun berstatus Administrator)*
 
 1. **Manajemen Pengguna**:
-   - Buka menu **Pengaturan → Pengguna**.
+   - Buka menu **Sistem → Kelola Pengguna & PIN**.
    - Anda dapat menambah user baru, mengatur level hak akses (*Role*), mereset kata sandi, dan menyetel PIN 6 digit untuk login cepat.
 2. **Pengaturan Pagu & Target Serapan**:
-   - Masuk ke menu **Pengaturan → Pagu Anggaran**.
-   - Sesuaikan target serapan per triwulan (Triwulan I, II, III, dan IV) sesuai target DIPA kementerian/lembaga.
+   - Masuk ke menu **Perencanaan → Pagu DIPA & Target RPD**.
+   - Sesuaikan pagu per jenis belanja (mendukung nilai `0` jika suatu jenis belanja tidak dianggarkan) dan target serapan per triwulan.
+3. **Backup Database SQLite**:
+   - Masuk ke menu **Sistem → Pengaturan & Backup** untuk mengunduh salinan lengkap (`simran.sqlite`, `sbm.sqlite`, dan `rkakl_archive.sqlite`) dalam satu file ZIP.
 
