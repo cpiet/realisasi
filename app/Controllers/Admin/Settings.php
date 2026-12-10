@@ -262,16 +262,29 @@ class Settings extends BaseController
         return $this->response->download($path, null)->setFileName('sbm-backup-' . date('Y-m-d-Hi') . '.sqlite');
     }
 
-    /** Unduh ZIP berisi simran.sqlite dan sbm.sqlite sekaligus. */
+    /** Unduh database Arsip RKAKL Multi-Tahun (rkakl_archive.sqlite). */
+    public function backupRkaklArchive()
+    {
+        \App\Libraries\RkaklArchiveDb::pdo();
+        $path = WRITEPATH . 'database' . DIRECTORY_SEPARATOR . 'rkakl_archive.sqlite';
+        if (!is_file($path)) {
+            return redirect()->back()->with('error', 'File database Arsip RKAKL belum ditemukan.');
+        }
+        return $this->response->download($path, null)->setFileName('rkakl-archive-backup-' . date('Y-m-d-Hi') . '.sqlite');
+    }
+
+    /** Unduh ZIP berisi simran.sqlite, sbm.sqlite, dan rkakl_archive.sqlite sekaligus. */
     public function backupAll()
     {
         if (!class_exists(\ZipArchive::class)) {
-            return redirect()->back()->with('error', 'Ekstensi ZIP tidak tersedia di server; unduh kedua backup satu per satu.');
+            return redirect()->back()->with('error', 'Ekstensi ZIP tidak tersedia di server; unduh backup satu per satu.');
         }
         \App\Libraries\SbmDb::connect();
+        \App\Libraries\RkaklArchiveDb::pdo();
         $files = [
-            'simran.sqlite' => WRITEPATH . 'database' . DIRECTORY_SEPARATOR . 'simran.sqlite',
-            'sbm.sqlite'    => \App\Libraries\SbmDb::path(),
+            'simran.sqlite'       => WRITEPATH . 'database' . DIRECTORY_SEPARATOR . 'simran.sqlite',
+            'sbm.sqlite'          => \App\Libraries\SbmDb::path(),
+            'rkakl_archive.sqlite' => WRITEPATH . 'database' . DIRECTORY_SEPARATOR . 'rkakl_archive.sqlite',
         ];
         $tmp = tempnam(sys_get_temp_dir(), 'simranbk');
         $zip = new \ZipArchive();

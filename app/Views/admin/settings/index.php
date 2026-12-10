@@ -97,16 +97,19 @@
     <div class="card-simran">
       <h3 class="h6 fw-bold mb-2">Backup Basis Data SQLite</h3>
       <p class="text-muted" style="font-size: 12.5px;">
-        Unduh salinan berkas database <code>simran.sqlite</code> (data realisasi) dan <code>sbm.sqlite</code> (Standar Biaya SBM, termasuk harga yang Anda ubah). Berkas ini dapat dipindahkan atau dipulihkan kapan saja tanpa memerlukan server database MySQL terpisah.
+        Unduh salinan berkas database <code>simran.sqlite</code> (realisasi), <code>sbm.sqlite</code> (Standar Biaya SBM), dan <code>rkakl_archive.sqlite</code> (Arsip RKAKL Multi-Tahun). Berkas ini dapat dipindahkan atau dipulihkan kapan saja tanpa server MySQL terpisah.
       </p>
       <a href="<?= base_url('admin/settings/backup-all') ?>" class="btn-simran btn-simran-primary w-100 justify-content-center py-2 mb-2">
-        📦 Unduh Backup Lengkap (ZIP: SIMRAN + SBM)
+        📦 Unduh Backup Lengkap (ZIP: Semua Database)
       </a>
       <a href="<?= base_url('admin/settings/backup') ?>" class="btn-simran w-100 justify-content-center py-2 mb-2">
         💾 Backup SIMRAN saja (simran.sqlite)
       </a>
-      <a href="<?= base_url('admin/settings/backup-sbm') ?>" class="btn-simran w-100 justify-content-center py-2">
-        💲 Backup Standar Biaya SBM saja (sbm.sqlite)
+      <a href="<?= base_url('admin/settings/backup-sbm') ?>" class="btn-simran w-100 justify-content-center py-2 mb-2">
+        💲 Backup Standar Biaya SBM (sbm.sqlite)
+      </a>
+      <a href="<?= base_url('admin/settings/backup-rkakl') ?>" class="btn-simran w-100 justify-content-center py-2">
+        🗂️ Backup Arsip RKAKL (rkakl_archive.sqlite)
       </a>
     </div>
 

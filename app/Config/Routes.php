@@ -78,6 +78,7 @@ $routes->group('admin', ['filter' => 'auth'], static function ($routes) {
         $routes->post('settings/save-general', 'Admin\Settings::saveGeneral');
         $routes->get('settings/backup', 'Admin\Settings::backupDatabase');
         $routes->get('settings/backup-sbm', 'Admin\Settings::backupSbm');
+        $routes->get('settings/backup-rkakl', 'Admin\Settings::backupRkaklArchive');
         $routes->get('settings/backup-all', 'Admin\Settings::backupAll');
         $routes->get('users', 'Admin\Users::index');
         $routes->post('users/create', 'Admin\Users::create');

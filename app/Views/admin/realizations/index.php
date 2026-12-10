@@ -4,6 +4,16 @@
 
 <?= view('partials/workflow_stepper', ['activeStep' => 3, 'yearVal' => $selected_year['year'] ?? date('Y')]) ?>
 
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-2 p-2 px-3 mb-3 rounded-3" style="background: var(--apple-blue-tint); border: 1px solid var(--apple-blue-border); font-size: 12.5px;">
+  <div>
+    <i class="bi bi-info-circle-fill text-primary me-1"></i>
+    <strong>Alur Pembaruan Realisasi:</strong> Pembaruan rutin bulanan disarankan melalui <strong>Import File LRA Excel</strong>. Gunakan tabel di bawah untuk melihat rincian atau koreksi cepat per sel.
+  </div>
+  <a href="<?= base_url('admin/import?year=' . esc($selected_year['year'] ?? date('Y'))) ?>" class="btn btn-primary btn-sm rounded-pill px-3 text-nowrap">
+    <i class="bi bi-file-earmark-excel me-1"></i> Import LRA Excel
+  </a>
+</div>
+
 <!-- Ringkasan Pagu DIPA Aktif -->
 <?php if (!empty($pagus)): 
   $totPagu = array_sum($pagus);

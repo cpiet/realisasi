@@ -107,22 +107,9 @@
                 <span class="avatar-badge-circle"><?= esc($userInitials) ?></span>
                 <span class="d-none d-md-inline" style="max-width: 130px; overflow: hidden; text-overflow: ellipsis; font-size: 12px; font-weight: 500;"><?= esc($userName) ?></span>
               </button>
-              <ul class="dropdown-menu dropdown-menu-end shadow-sm" style="min-width: 240px;">
+              <ul class="dropdown-menu dropdown-menu-end shadow-sm" style="min-width: 210px;">
                 <li><span class="dropdown-item-text text-muted" style="font-size: 11.5px;">Login sebagai <b><?= esc(ucfirst($currentRole)) ?></b></span></li>
                 <li><a class="dropdown-item" href="<?= base_url('account' . $yParam) ?>"><i class="bi bi-person me-2"></i> Profil &amp; Password</a></li>
-                <?php if ($canOperate): ?>
-                  <li><hr class="dropdown-divider"></li>
-                  <li><a class="dropdown-item fw-semibold text-primary" href="<?= base_url('admin/pagu' . $yParam) ?>"><i class="bi bi-bank me-2"></i> Input Pagu DIPA &amp; Target</a></li>
-                  <li><a class="dropdown-item" href="<?= base_url('admin/realisasi' . $yParam) ?>"><i class="bi bi-pencil-square me-2"></i> Input Realisasi</a></li>
-                  <li><a class="dropdown-item" href="<?= base_url('admin/import' . $yParam) ?>"><i class="bi bi-file-earmark-excel me-2"></i> Import LRA Excel</a></li>
-                  <li><a class="dropdown-item fw-semibold text-primary" href="<?= base_url('admin/rpa' . $yParam) ?>"><i class="bi bi-table me-2"></i> RPA &amp; Rencana Penarikan</a></li>
-                  <li><a class="dropdown-item" href="<?= base_url('kegiatan/uraian' . $yParam) ?>"><i class="bi bi-card-checklist me-2"></i> Uraian Kegiatan</a></li>
-                  <li><a class="dropdown-item" href="<?= base_url('admin/ikpa' . $yParam) ?>"><i class="bi bi-speedometer2 me-2"></i> Kelola Nilai IKPA</a></li>
-                <?php endif; ?>
-                <?php if ($isAdmin): ?>
-                  <li><a class="dropdown-item" href="<?= base_url('admin/users' . $yParam) ?>"><i class="bi bi-people me-2"></i> Kelola Pengguna</a></li>
-                  <li><a class="dropdown-item" href="<?= base_url('admin/settings' . $yParam) ?>"><i class="bi bi-sliders me-2"></i> Pengaturan &amp; Backup</a></li>
-                <?php endif; ?>
                 <li><hr class="dropdown-divider"></li>
                 <li><a class="dropdown-item text-danger" href="<?= base_url('logout') ?>"><i class="bi bi-box-arrow-right me-2"></i> Keluar (Logout)</a></li>
               </ul>
