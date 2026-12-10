@@ -112,6 +112,7 @@
                        id="pagu-input-<?= $bt['id'] ?>" 
                        value="<?= $val ?>" 
                        data-bt-id="<?= $bt['id'] ?>"
+                       min="0"
                        step="1" 
                        required>
               </div>

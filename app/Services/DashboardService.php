@@ -46,28 +46,8 @@ class DashboardService
         $budgetTypes = $this->btModel->orderBy('code', 'ASC')->findAll();
 
         // 1. Pagu per Jenis Belanja
-        $paguPerType = [];
-        $totalPagu = 0.0;
-        foreach ($budgetTypes as $bt) {
-            $tgtRow = $this->targetModel
-                ->where('fiscal_year_id', $fyId)
-                ->where('budget_type_id', $bt['id'])
-                ->first();
-
-            if ($tgtRow && (float)($tgtRow['pagu_ceiling'] ?? 0) > 0) {
-                $ceiling = (float)$tgtRow['pagu_ceiling'];
-            } else {
-                $sumCeiling = $this->bdModel
-                    ->where('fiscal_year_id', $fyId)
-                    ->where('budget_type_id', $bt['id'])
-                    ->selectSum('final_ceiling')
-                    ->first()['final_ceiling'] ?? 0;
-                $ceiling = (float)$sumCeiling;
-            }
-
-            $paguPerType[$bt['id']] = $ceiling;
-            $totalPagu += $ceiling;
-        }
+        $paguPerType = $this->targetModel->resolvePaguMap($fyId, $budgetTypes, $this->bdModel);
+        $totalPagu = array_sum($paguPerType);
 
         // 2. Target per Jenis Belanja
         $targetMap = [];

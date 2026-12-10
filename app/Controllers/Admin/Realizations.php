@@ -31,20 +31,7 @@ class Realizations extends BaseController
         $targetModel = new \App\Models\AbsorptionTargetModel();
         $bdModel = new \App\Models\BudgetDetailModel();
         $budgetTypes = $this->btModel->findAll();
-        $pagus = [];
-        foreach ($budgetTypes as $bt) {
-            $t = $targetModel->where(['fiscal_year_id' => $fyId, 'budget_type_id' => $bt['id']])->first();
-            if ($t && (float)($t['pagu_ceiling'] ?? 0) > 0) {
-                $pagus[$bt['id']] = (float)$t['pagu_ceiling'];
-            } else {
-                $sum = $bdModel
-                    ->where('fiscal_year_id', $fyId)
-                    ->where('budget_type_id', $bt['id'])
-                    ->selectSum('final_ceiling')
-                    ->first()['final_ceiling'] ?? 0;
-                $pagus[$bt['id']] = (float)$sum;
-            }
-        }
+        $pagus = $targetModel->resolvePaguMap($fyId, $budgetTypes, $bdModel);
 
         return view('admin/realizations/index', [
             'all_years'     => $allYears,

@@ -45,20 +45,7 @@ class Settings extends BaseController
         }
 
         // Pagu summary for active year (from absorption_targets or budget_details)
-        $pagus = [];
-        foreach ($budgetTypes as $bt) {
-            $t = $this->targetModel->where(['fiscal_year_id' => $fyId, 'budget_type_id' => $bt['id']])->first();
-            if ($t && (float)($t['pagu_ceiling'] ?? 0) > 0) {
-                $pagus[$bt['id']] = (float)$t['pagu_ceiling'];
-            } else {
-                $sum = $this->bdModel
-                    ->where('fiscal_year_id', $fyId)
-                    ->where('budget_type_id', $bt['id'])
-                    ->selectSum('final_ceiling')
-                    ->first()['final_ceiling'] ?? 0;
-                $pagus[$bt['id']] = (float)$sum;
-            }
-        }
+        $pagus = $this->targetModel->resolvePaguMap($fyId, $budgetTypes, $this->bdModel);
 
         return view('admin/settings/index', [
             'all_years'    => $allYears,
@@ -88,20 +75,7 @@ class Settings extends BaseController
         }
 
         // Pagu summary for selected year
-        $pagus = [];
-        foreach ($budgetTypes as $bt) {
-            $t = $this->targetModel->where(['fiscal_year_id' => $fyId, 'budget_type_id' => $bt['id']])->first();
-            if ($t && (float)($t['pagu_ceiling'] ?? 0) > 0) {
-                $pagus[$bt['id']] = (float)$t['pagu_ceiling'];
-            } else {
-                $sum = $this->bdModel
-                    ->where('fiscal_year_id', $fyId)
-                    ->where('budget_type_id', $bt['id'])
-                    ->selectSum('final_ceiling')
-                    ->first()['final_ceiling'] ?? 0;
-                $pagus[$bt['id']] = (float)$sum;
-            }
-        }
+        $pagus = $this->targetModel->resolvePaguMap($fyId, $budgetTypes, $this->bdModel);
 
         return view('admin/settings/pagu', [
             'all_years'    => $allYears,
@@ -147,6 +121,7 @@ class Settings extends BaseController
             $this->targetModel->insert([
                 'fiscal_year_id' => $newFyId,
                 'budget_type_id' => $bt['id'],
+                'pagu_ceiling'   => null,
                 'q1'             => $dt[0],
                 'q2'             => $dt[1],
                 'q3'             => $dt[2],
@@ -194,6 +169,7 @@ class Settings extends BaseController
             if ($existing) {
                 $this->targetModel->update($existing['id'], $data);
             } else {
+                $data['pagu_ceiling'] = null;
                 $data['created_at'] = date('Y-m-d H:i:s');
                 $this->targetModel->insert($data);
             }
