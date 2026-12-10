@@ -6,6 +6,10 @@
   $percentPeriod = $sourceTotal > 0 ? ($grandPeriodTotal / $sourceTotal) * 100 : 0;
 ?>
 
+<div class="container-fluid px-3 px-xl-4">
+  <?= view('partials/workflow_stepper', ['activeStep' => 2, 'yearVal' => $selectedYear['year'] ?? date('Y')]) ?>
+</div>
+
 <style>
 /* =========================================================
    Excel / Spreadsheet Styled Theme for RPA Table (Compact & Clean)
@@ -539,7 +543,9 @@
                 <?php elseif ($isKegiatan): ?>
                   <span class="badge bg-info text-dark"><?= esc($code) ?></span>
                 <?php elseif ($isAkun): ?>
-                  <span class="badge bg-dark-subtle text-dark"><?= esc($code) ?></span>
+                  <a href="<?= base_url('akun/' . esc($code)) ?>" target="_blank" class="badge bg-primary bg-opacity-10 text-primary border border-primary border-opacity-25 text-decoration-none" title="Klik untuk melihat penjelasan kode akun di Kamus BAS">
+                    <i class="bi bi-book me-1"></i><?= esc($code) ?>
+                  </a>
                 <?php elseif (!empty($code)): ?>
                   <?= esc($code) ?>
                 <?php endif; ?>

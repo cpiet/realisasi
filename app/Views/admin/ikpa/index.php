@@ -2,6 +2,8 @@
 
 <?= $this->section('content') ?>
 
+<?= view('partials/workflow_stepper', ['activeStep' => 4, 'yearVal' => $selected_year['year'] ?? date('Y')]) ?>
+
 <div class="row g-3">
   <div class="col-lg-8">
     <div class="card-simran">

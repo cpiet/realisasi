@@ -83,3 +83,4 @@ if (str_contains($account['status'] ?? '', 'Tidak digunakan')) {
     <i class="bi bi-info-circle me-1 text-secondary"></i> Standar BAS KEP-331/PB/2021 &amp; KEP-291/PB/2022
   </div>
 </div>
+

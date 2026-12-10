@@ -43,7 +43,7 @@
               <i class="bi bi-search"></i>
             </span>
             <input type="text" id="accountQuickSearch" class="form-control form-control-lg ps-5 rounded-pill shadow-none" 
-                   style="border: 2px solid rgba(37, 99, 235, 0.25); font-size: 1rem; background: var(--bs-card-bg, #fff);" 
+                   style="border: 2px solid rgba(37, 99, 235, 0.25); font-size: 1rem; background: var(--apple-card, #fff); color: var(--apple-charcoal, #1d1d1f);" 
                    placeholder="Ketik 6 digit kode akun (misal: 521211, 524114, 532111) atau kata kunci (bahan, honor, sewa, kamera, seminar)..."
                    value="<?= esc($initialCode ?: $searchQuery) ?>" autocomplete="off">
             <button type="button" id="clearSearchBtn" class="btn btn-link text-muted position-absolute top-50 end-0 translate-middle-y pe-3" style="display: none; text-decoration: none;">
@@ -82,7 +82,7 @@
   </div>
 
   <!-- Focused Interactive Account Card (Auto Show when exact search or selected) -->
-  <div id="focusedAccountCard" class="card-simran p-4 mb-4 border-primary border-opacity-25 shadow-sm" style="display: <?= $selectedAccount ? 'block' : 'none' ?>; border-radius: 16px; background: var(--bs-card-bg, #fff);">
+  <div id="focusedAccountCard" class="card-simran p-4 mb-4 border-primary border-opacity-25 shadow-sm" style="display: <?= $selectedAccount ? 'block' : 'none' ?>; border-radius: 16px; background: var(--apple-card, #fff);">
     <?php if ($selectedAccount): ?>
       <?= view('account_codes/_card_detail', ['account' => $selectedAccount]) ?>
     <?php endif; ?>
@@ -732,3 +732,4 @@ function checkQuizAnswer(btn, qno, kunci) {
 </script>
 
 <?= $this->endSection() ?>
+

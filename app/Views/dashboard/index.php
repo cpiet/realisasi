@@ -17,6 +17,23 @@
   </div>
 </div>
 
+<?php if (($kpi['realisasi'] ?? 0) <= 0 && in_array(session()->get('role'), ['admin', 'operator'], true)): ?>
+  <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 p-3 mb-4 rounded-3" style="background: var(--apple-blue-tint); border: 1px solid var(--apple-blue-border);">
+    <div class="d-flex align-items-center gap-2">
+      <i class="bi bi-info-circle-fill text-primary fs-5"></i>
+      <div style="font-size: 13px;">
+        <strong style="color: var(--apple-charcoal);">Data realisasi T.A. <?= esc($selected_year['year']) ?> belum diinput.</strong>
+        <span class="text-muted ms-1">Ikuti urutan kerja: Set Pagu DIPA → Susun RPA → Input/Import Realisasi.</span>
+      </div>
+    </div>
+    <div class="d-flex flex-wrap gap-2">
+      <a href="<?= base_url('admin/pagu?year=' . esc($selected_year['year'])) ?>" class="btn btn-sm btn-outline-primary rounded-pill px-3">1. Cek Pagu</a>
+      <a href="<?= base_url('admin/rpa?year=' . esc($selected_year['year'])) ?>" class="btn btn-sm btn-outline-primary rounded-pill px-3">2. Kelola RPA</a>
+      <a href="<?= base_url('admin/import?year=' . esc($selected_year['year'])) ?>" class="btn btn-sm btn-primary rounded-pill px-3">3. Import LRA</a>
+    </div>
+  </div>
+<?php endif; ?>
+
 <!-- BEGIN: Primary Executive KPI Cards (macOS 5-Grid) -->
 <section aria-label="Executive KPI Metrics" class="kpi-grid">
   <!-- Card 1: TOTAL PAGU -->
@@ -51,7 +68,15 @@
     </div>
     <div class="kpi-footer-note">
       <span class="dot"></span>
-      <span>Target Kumulatif Terpenuhi</span>
+      <span>
+        <?php if (($kpi['realisasi'] ?? 0) <= 0): ?>
+          Menunggu input realisasi bulanan
+        <?php elseif (($kpi['deviasi'] ?? 0) >= 0): ?>
+          Target Kumulatif Terpenuhi
+        <?php else: ?>
+          Perlu akselerasi serapan
+        <?php endif; ?>
+      </span>
     </div>
   </div>
 

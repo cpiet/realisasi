@@ -179,8 +179,9 @@ document.addEventListener('DOMContentLoaded', function () {
 
                 Promise.all([
                     fetch(base + '/api/kegiatan/search?q=' + encodeURIComponent(query) + yearParam).then(r => r.json()).catch(() => ({ status: 'error', results: [] })),
-                    fetch(base + '/akun/api/search?q=' + encodeURIComponent(query)).then(r => r.json()).catch(() => ({ success: false, data: [] }))
-                ]).then(([kegiatanRes, akunRes]) => {
+                    fetch(base + '/akun/api/search?q=' + encodeURIComponent(query)).then(r => r.json()).catch(() => ({ success: false, data: [] })),
+                    fetch(base + '/sbm/cari?q=' + encodeURIComponent(query)).then(r => r.json()).catch(() => ({ hasil: [] }))
+                ]).then(([kegiatanRes, akunRes, sbmRes]) => {
                     let html = '';
                     let hasItems = false;
 
@@ -200,7 +201,22 @@ document.addEventListener('DOMContentLoaded', function () {
                         });
                     }
 
-                    // 2. Kegiatan DIPA
+                    // 2. Standar Biaya Masukan (SBM)
+                    if (sbmRes.hasil && sbmRes.hasil.length > 0) {
+                        hasItems = true;
+                        html += '<div class="px-3 py-2 bg-light border-bottom text-uppercase text-muted fw-bold" style="font-size:10.5px; letter-spacing:0.5px;"><i class="bi bi-book text-warning me-1"></i> Standar Biaya Masukan (SBM)</div>';
+                        sbmRes.hasil.slice(0, 3).forEach(item => {
+                            html += `<div class="search-item" onclick="window.location.href='${base}/sbm/item/${item.id}?q=${encodeURIComponent(query)}'">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <span class="code font-monospace fw-bold text-warning">${item.kode || 'SBM'}</span>
+                                    <span class="text-muted" style="font-size:10.5px">${item.total_baris || 0} tarif</span>
+                                </div>
+                                <div class="desc text-truncate fw-semibold">${item.nama || ''}</div>
+                            </div>`;
+                        });
+                    }
+
+                    // 3. Kegiatan DIPA
                     if (kegiatanRes.status === 'success' && kegiatanRes.results && kegiatanRes.results.length > 0) {
                         hasItems = true;
                         html += '<div class="px-3 py-2 bg-light border-bottom text-uppercase text-muted fw-bold" style="font-size:10.5px; letter-spacing:0.5px;"><i class="bi bi-grid-3x3-gap-fill text-success me-1"></i> Kegiatan &amp; Realisasi DIPA</div>';
@@ -219,7 +235,7 @@ document.addEventListener('DOMContentLoaded', function () {
                         searchResults.innerHTML = html;
                         searchResults.style.display = 'block';
                     } else {
-                        searchResults.innerHTML = '<div class="p-3 text-muted text-center" style="font-size:12.5px">Tidak ditemukan kegiatan atau kode akun yang cocok.</div>';
+                        searchResults.innerHTML = '<div class="p-3 text-muted text-center" style="font-size:12.5px">Tidak ditemukan kegiatan, akun, atau tarif SBM yang cocok.</div>';
                         searchResults.style.display = 'block';
                     }
                 }).catch(() => {

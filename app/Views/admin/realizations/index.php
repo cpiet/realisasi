@@ -2,6 +2,8 @@
 
 <?= $this->section('content') ?>
 
+<?= view('partials/workflow_stepper', ['activeStep' => 3, 'yearVal' => $selected_year['year'] ?? date('Y')]) ?>
+
 <!-- Ringkasan Pagu DIPA Aktif -->
 <?php if (!empty($pagus)): 
   $totPagu = array_sum($pagus);

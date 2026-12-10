@@ -2,6 +2,8 @@
 
 <?= $this->section('content') ?>
 
+<?= view('partials/workflow_stepper', ['activeStep' => 1, 'yearVal' => $active_year['year'] ?? date('Y')]) ?>
+
 <!-- Header & Year Selector -->
 <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
   <div>
@@ -223,7 +225,7 @@
           <span>→</span>
         </a>
         <a href="<?= base_url('kegiatan/uraian?year=' . esc($active_year['year'])) ?>" class="list-group-item list-group-item-action d-flex justify-content-between align-items-center px-0 py-2 text-success fw-semibold">
-          <span>📋 Tabel Uraian Kegiatan (110 Giat)</span>
+          <span>📋 Tabel Uraian Kegiatan</span>
           <span>→</span>
         </a>
         <a href="<?= base_url('kegiatan?year=' . esc($active_year['year'])) ?>" class="list-group-item list-group-item-action d-flex justify-content-between align-items-center px-0 py-2">

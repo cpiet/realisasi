@@ -1488,3 +1488,56 @@ footer {
     height: 240px;
   }
 }
+
+/* =========================================================
+   Dark Mode Overrides for Bootstrap Utility Classes
+   ========================================================= */
+[data-theme="dark"] .bg-light {
+  background-color: var(--apple-card-subtle) !important;
+  color: var(--apple-charcoal) !important;
+}
+
+[data-theme="dark"] .text-dark {
+  color: var(--apple-charcoal) !important;
+}
+
+[data-theme="dark"] .table-light,
+[data-theme="dark"] .table-light > th,
+[data-theme="dark"] .table-light > td {
+  background-color: var(--apple-card-subtle) !important;
+  color: var(--apple-secondary) !important;
+  border-color: var(--apple-border) !important;
+}
+
+[data-theme="dark"] .table {
+  color: var(--apple-charcoal);
+  border-color: var(--apple-border);
+}
+
+[data-theme="dark"] .table-hover > tbody > tr:hover > * {
+  color: var(--apple-charcoal);
+  background-color: rgba(255, 255, 255, 0.04);
+}
+
+[data-theme="dark"] .list-group-item {
+  background-color: transparent;
+  color: var(--apple-charcoal);
+  border-color: var(--apple-border-light);
+}
+
+[data-theme="dark"] .list-group-item-action:hover {
+  background-color: rgba(255, 255, 255, 0.05);
+}
+
+[data-theme="dark"] .form-control,
+[data-theme="dark"] .form-select {
+  background-color: var(--apple-well);
+  color: var(--apple-charcoal);
+  border-color: var(--apple-border);
+}
+
+[data-theme="dark"] .btn-light {
+  background-color: var(--apple-card-subtle);
+  color: var(--apple-charcoal);
+  border-color: var(--apple-border);
+}

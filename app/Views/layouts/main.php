@@ -116,7 +116,7 @@
                   <li><a class="dropdown-item" href="<?= base_url('admin/realisasi' . $yParam) ?>"><i class="bi bi-pencil-square me-2"></i> Input Realisasi</a></li>
                   <li><a class="dropdown-item" href="<?= base_url('admin/import' . $yParam) ?>"><i class="bi bi-file-earmark-excel me-2"></i> Import LRA Excel</a></li>
                   <li><a class="dropdown-item fw-semibold text-primary" href="<?= base_url('admin/rpa' . $yParam) ?>"><i class="bi bi-table me-2"></i> RPA &amp; Rencana Penarikan</a></li>
-                  <li><a class="dropdown-item" href="<?= base_url('kegiatan/uraian' . $yParam) ?>"><i class="bi bi-card-checklist me-2"></i> Uraian Kegiatan (110 Giat)</a></li>
+                  <li><a class="dropdown-item" href="<?= base_url('kegiatan/uraian' . $yParam) ?>"><i class="bi bi-card-checklist me-2"></i> Uraian Kegiatan</a></li>
                   <li><a class="dropdown-item" href="<?= base_url('admin/ikpa' . $yParam) ?>"><i class="bi bi-speedometer2 me-2"></i> Kelola Nilai IKPA</a></li>
                 <?php endif; ?>
                 <?php if ($isAdmin): ?>
@@ -173,32 +173,8 @@
               <span>Dashboard</span>
             </a>
 
-            <!-- 2. Kegiatan (Dropdown) -->
             <?php if ($canOperate): ?>
-              <?php $isKegiatanActive = str_starts_with(uri_string(), 'kegiatan'); ?>
-              <div class="dropdown">
-                <button class="dropdown-toggle <?= $isKegiatanActive ? 'active' : '' ?>" type="button" data-simran-dropdown="true" aria-expanded="false">
-                  <i class="bi bi-card-checklist"></i>
-                  <span>Kegiatan</span>
-                </button>
-                <ul class="dropdown-menu shadow-sm">
-                  <li>
-                    <a class="dropdown-item <?= uri_string() === 'kegiatan/uraian' ? 'active' : '' ?>" href="<?= base_url('kegiatan/uraian' . $yParam) ?>">
-                      <div class="fw-semibold"><i class="bi bi-card-checklist me-2 text-success"></i> Uraian Kegiatan (110 Giat)</div>
-                      <div class="small text-muted ps-4">Katalog operasional RKAKL &amp; RAB Biro</div>
-                    </a>
-                  </li>
-                  <li><hr class="dropdown-divider"></li>
-                  <li>
-                    <a class="dropdown-item <?= uri_string() === 'kegiatan' ? 'active' : '' ?>" href="<?= base_url('kegiatan' . $yParam) ?>">
-                      <div class="fw-semibold"><i class="bi bi-grid-3x3-gap-fill me-2 text-primary"></i> Rincian Akun &amp; Realisasi</div>
-                      <div class="small text-muted ps-4">Plafon &amp; serapan belanja per akun</div>
-                    </a>
-                  </li>
-                </ul>
-              </div>
-
-              <!-- 3. Perencanaan (Dropdown) -->
+              <!-- 2. Perencanaan (Dropdown) -->
               <?php $isPerencanaanActive = str_starts_with(uri_string(), 'admin/pagu') || str_starts_with(uri_string(), 'admin/rpa'); ?>
               <div class="dropdown">
                 <button class="dropdown-toggle <?= $isPerencanaanActive ? 'active' : '' ?>" type="button" data-simran-dropdown="true" aria-expanded="false">
@@ -217,6 +193,30 @@
                     <a class="dropdown-item <?= str_starts_with(uri_string(), 'admin/rpa') ? 'active' : '' ?>" href="<?= base_url('admin/rpa' . $yParam) ?>">
                       <div class="fw-semibold"><i class="bi bi-table me-2 text-warning"></i> Rencana Penarikan (RPA)</div>
                       <div class="small text-muted ps-4">Spreadsheet bulanan &amp; impor dokumen DIPA</div>
+                    </a>
+                  </li>
+                </ul>
+              </div>
+
+              <!-- 3. Kegiatan (Dropdown) -->
+              <?php $isKegiatanActive = str_starts_with(uri_string(), 'kegiatan'); ?>
+              <div class="dropdown">
+                <button class="dropdown-toggle <?= $isKegiatanActive ? 'active' : '' ?>" type="button" data-simran-dropdown="true" aria-expanded="false">
+                  <i class="bi bi-card-checklist"></i>
+                  <span>Kegiatan</span>
+                </button>
+                <ul class="dropdown-menu shadow-sm">
+                  <li>
+                    <a class="dropdown-item <?= uri_string() === 'kegiatan/uraian' ? 'active' : '' ?>" href="<?= base_url('kegiatan/uraian' . $yParam) ?>">
+                      <div class="fw-semibold"><i class="bi bi-card-checklist me-2 text-success"></i> Uraian Kegiatan</div>
+                      <div class="small text-muted ps-4">Katalog operasional RKAKL &amp; RAB Biro</div>
+                    </a>
+                  </li>
+                  <li><hr class="dropdown-divider"></li>
+                  <li>
+                    <a class="dropdown-item <?= uri_string() === 'kegiatan' ? 'active' : '' ?>" href="<?= base_url('kegiatan' . $yParam) ?>">
+                      <div class="fw-semibold"><i class="bi bi-grid-3x3-gap-fill me-2 text-primary"></i> Rincian Akun &amp; Realisasi</div>
+                      <div class="small text-muted ps-4">Plafon &amp; serapan belanja per akun</div>
                     </a>
                   </li>
                 </ul>
@@ -253,13 +253,13 @@
               </div>
             <?php endif; ?>
 
-            <!-- 5. Standar Biaya (SBM) -->
+            <!-- 5. Referensi (SBM & Kamus Akun) -->
+            <?php $isReferensiActive = uri_string() === 'sbm' || str_starts_with(uri_string(), 'sbm/') || str_starts_with(uri_string(), 'admin/sbm') || uri_string() === 'akun' || str_starts_with(uri_string(), 'akun/'); ?>
             <?php if ($isAdmin): ?>
-              <?php $isSbmActive = uri_string() === 'sbm' || str_starts_with(uri_string(), 'sbm/') || str_starts_with(uri_string(), 'admin/sbm'); ?>
               <div class="dropdown">
-                <button class="dropdown-toggle <?= $isSbmActive ? 'active' : '' ?>" type="button" data-simran-dropdown="true" aria-expanded="false">
+                <button class="dropdown-toggle <?= $isReferensiActive ? 'active' : '' ?>" type="button" data-simran-dropdown="true" aria-expanded="false">
                   <i class="bi bi-book"></i>
-                  <span>SBM</span>
+                  <span>Referensi</span>
                 </button>
                 <ul class="dropdown-menu shadow-sm">
                   <li>
@@ -268,7 +268,6 @@
                       <div class="small text-muted ps-4">Pencarian tarif &amp; batas tertinggi biaya</div>
                     </a>
                   </li>
-                  <li><hr class="dropdown-divider"></li>
                   <li>
                     <a class="dropdown-item <?= (uri_string() === 'akun' || str_starts_with(uri_string(), 'akun/')) ? 'active' : '' ?>" href="<?= base_url('akun' . $yParam) ?>">
                       <div class="fw-semibold"><i class="bi bi-journal-code me-2 text-info"></i> Kamus Kode Akun Belanja</div>
@@ -289,13 +288,11 @@
                 <i class="bi bi-book"></i>
                 <span>Standar Biaya SBM</span>
               </a>
+              <a href="<?= base_url('akun' . $yParam) ?>" class="nav-link <?= uri_string() === 'akun' || str_starts_with(uri_string(), 'akun/') ? 'active' : '' ?>">
+                <i class="bi bi-journal-code"></i>
+                <span>Kamus Akun</span>
+              </a>
             <?php endif; ?>
-
-            <!-- 6. Kamus Kode Akun Belanja (Modul RKAKL) -->
-            <a href="<?= base_url('akun' . $yParam) ?>" class="nav-link <?= uri_string() === 'akun' || str_starts_with(uri_string(), 'akun/') ? 'active' : '' ?>">
-              <i class="bi bi-journal-code"></i>
-              <span>Kamus Akun</span>
-            </a>
 
             <!-- 6. Sistem / Pengaturan (Khusus Admin) -->
             <?php if ($isAdmin): ?>
