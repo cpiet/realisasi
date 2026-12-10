@@ -108,8 +108,8 @@ class RkaklArchiveRepository
                 INSERT INTO rkakl_items (
                     snapshot_id, year, kdprogram, kdgiat, kdoutput, kdsoutput, ursoutput,
                     kdkmpnen, urkmpnen, kdskmpnen, urskmpnen, kdakun, jenis_belanja,
-                    noitem, nmitem, volkeg, satkeg, hargasat, jumlah, rphblokir, item_key
-                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                    noitem, nmitem, volkeg, satkeg, hargasat, jumlah, rphblokir, item_group, item_key
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             ');
 
             foreach ($items as $it) {
@@ -134,6 +134,7 @@ class RkaklArchiveRepository
                     $it['hargasat'],
                     $it['jumlah'],
                     $it['rphblokir'],
+                    $it['item_group'] ?? null,
                     $it['item_key'],
                 ]);
             }
@@ -391,6 +392,7 @@ class RkaklArchiveRepository
                     $like = '%' . mb_strtolower($term, 'UTF-8') . '%';
                     $orClauses[] = '(
                         LOWER(i.nmitem) LIKE ? OR
+                        LOWER(COALESCE(i.item_group, "")) LIKE ? OR
                         LOWER(i.ursoutput) LIKE ? OR
                         LOWER(i.urkmpnen) LIKE ? OR
                         LOWER(i.urskmpnen) LIKE ? OR
@@ -399,7 +401,7 @@ class RkaklArchiveRepository
                         LOWER(i.kdoutput) LIKE ? OR
                         LOWER(i.kdsoutput) LIKE ?
                     )';
-                    array_push($params, $like, $like, $like, $like, $like, $like, $like, $like);
+                    array_push($params, $like, $like, $like, $like, $like, $like, $like, $like, $like);
                 }
                 $where[] = '(' . implode(' OR ', $orClauses) . ')';
             }

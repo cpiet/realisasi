@@ -172,6 +172,9 @@ class RkaklAdkParser
             'blokir' => 0.0,
         ];
 
+        $currentBlock = '';
+        $currentGroup = '';
+
         foreach ($itemXml->c_item as $row) {
             if ($year === 0) {
                 $year = (int)$this->str($row->thang);
@@ -190,13 +193,28 @@ class RkaklAdkParser
             $noitem    = $this->str($row->noitem);
             $nmitem    = $this->str($row->nmitem);
 
+            $blockKey = "$kdprogram|$kdgiat|$kdoutput|$kdsoutput|$kdkmpnen|$kdskmpnen|$kdakun";
+            if ($blockKey !== $currentBlock) {
+                $currentBlock = $blockKey;
+                $currentGroup = '';
+            }
+
             $soKey = "$kdprogram|$kdgiat|$kdoutput|$kdsoutput";
             $kmKey = "$soKey|$kdkmpnen";
             $skKey = "$kmKey|$kdskmpnen";
 
-            $jenis = substr($kdakun, 0, 2);
-            $jumlah = (float)$this->str($row->jumlah);
-            $blokir = (float)$this->str($row->rphblokir);
+            $jenis    = substr($kdakun, 0, 2);
+            $volkeg   = (float)$this->str($row->volkeg);
+            $satkeg   = $this->str($row->satkeg);
+            $hargasat = (float)$this->str($row->hargasat);
+            $jumlah   = (float)$this->str($row->jumlah);
+            $blokir   = (float)$this->str($row->rphblokir);
+
+            // Baris sub-judul/kelompok item di SAKTI memiliki volume=0, satuan='', harga=0, jumlah=0
+            if ($jumlah == 0.0 && $volkeg == 0.0 && $hargasat == 0.0 && $satkeg === '') {
+                $currentGroup = $nmitem;
+                continue;
+            }
 
             if ($jenis === '51') {
                 $totals['51'] += $jumlah;
@@ -227,11 +245,12 @@ class RkaklAdkParser
                 'jenis_belanja' => $jenis,
                 'noitem'        => $noitem,
                 'nmitem'        => $nmitem,
-                'volkeg'        => (float)$this->str($row->volkeg),
-                'satkeg'        => $this->str($row->satkeg),
-                'hargasat'      => (float)$this->str($row->hargasat),
+                'volkeg'        => $volkeg,
+                'satkeg'        => $satkeg,
+                'hargasat'      => $hargasat,
                 'jumlah'        => $jumlah,
                 'rphblokir'     => $blokir,
+                'item_group'    => $currentGroup,
                 'item_key'      => $itemKey,
             ];
         }

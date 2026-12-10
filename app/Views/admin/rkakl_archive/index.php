@@ -238,6 +238,9 @@
                   </a>
                 </td>
                 <td style="min-width: 220px;">
+                  <?php if (!empty($row['item_group'])): ?>
+                    <div class="text-primary fw-semibold" style="font-size: 11px;"><?= esc($row['item_group']) ?></div>
+                  <?php endif; ?>
                   <div class="fw-semibold"><?= esc($row['nmitem']) ?></div>
                   <?php if ((float)$row['rphblokir'] > 0): ?>
                     <span class="badge bg-danger bg-opacity-10 text-danger border border-danger border-opacity-25" style="font-size: 10px;">

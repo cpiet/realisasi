@@ -83,6 +83,7 @@ class RkaklArchiveDb
                 hargasat REAL DEFAULT 0,
                 jumlah REAL DEFAULT 0,
                 rphblokir REAL DEFAULT 0,
+                item_group TEXT NULL,
                 item_key TEXT,
                 FOREIGN KEY (snapshot_id) REFERENCES rkakl_snapshots(id) ON DELETE CASCADE
             );
@@ -107,5 +108,67 @@ class RkaklArchiveDb
             CREATE INDEX IF NOT EXISTS idx_rkakl_items_jenis ON rkakl_items(jenis_belanja);
             CREATE INDEX IF NOT EXISTS idx_rkakl_items_key ON rkakl_items(item_key);
         ");
+
+        // Auto-migrate item_group column for existing databases and backfill from header rows
+        $cols = $pdo->query('PRAGMA table_info(rkakl_items)')->fetchAll();
+        $hasGroup = false;
+        foreach ($cols as $col) {
+            if (($col['name'] ?? '') === 'item_group') {
+                $hasGroup = true;
+                break;
+            }
+        }
+        if (!$hasGroup) {
+            $pdo->exec('ALTER TABLE rkakl_items ADD COLUMN item_group TEXT NULL;');
+            self::backfillItemGroups($pdo);
+        }
+    }
+
+    private static function backfillItemGroups(PDO $pdo): void
+    {
+        $rows = $pdo->query('
+            SELECT id, snapshot_id, kdprogram, kdgiat, kdoutput, kdsoutput, kdkmpnen, kdskmpnen, kdakun, nmitem, volkeg, satkeg, hargasat, jumlah
+            FROM rkakl_items
+            ORDER BY snapshot_id ASC, kdprogram ASC, kdgiat ASC, kdoutput ASC, kdsoutput ASC, kdkmpnen ASC, kdskmpnen ASC, kdakun ASC, CAST(noitem AS INTEGER) ASC, id ASC
+        ')->fetchAll();
+
+        $currentBlock = '';
+        $currentGroup = '';
+        $upd = $pdo->prepare('UPDATE rkakl_items SET item_group = ? WHERE id = ?');
+        $delIds = [];
+
+        $pdo->beginTransaction();
+        try {
+            foreach ($rows as $r) {
+                $block = $r['snapshot_id'] . '|' . $r['kdprogram'] . '|' . $r['kdgiat'] . '|' . $r['kdoutput'] . '|' . $r['kdsoutput'] . '|' . $r['kdkmpnen'] . '|' . $r['kdskmpnen'] . '|' . $r['kdakun'];
+                if ($block !== $currentBlock) {
+                    $currentBlock = $block;
+                    $currentGroup = '';
+                }
+
+                $isHeader = ((float)$r['jumlah'] == 0.0 && (float)$r['volkeg'] == 0.0 && (float)$r['hargasat'] == 0.0 && trim((string)$r['satkeg']) === '');
+                if ($isHeader) {
+                    $currentGroup = trim((string)$r['nmitem']);
+                    $delIds[] = (int)$r['id'];
+                } elseif ($currentGroup !== '') {
+                    $upd->execute([$currentGroup, (int)$r['id']]);
+                }
+            }
+
+            if (!empty($delIds)) {
+                $chunks = array_chunk($delIds, 200);
+                foreach ($chunks as $chunk) {
+                    $placeholders = implode(',', array_fill(0, count($chunk), '?'));
+                    $pdo->prepare("DELETE FROM rkakl_items WHERE id IN ({$placeholders})")->execute($chunk);
+                }
+                $pdo->exec('UPDATE rkakl_snapshots SET item_count = (SELECT COUNT(*) FROM rkakl_items WHERE rkakl_items.snapshot_id = rkakl_snapshots.id)');
+            }
+
+            $pdo->commit();
+        } catch (\Throwable $e) {
+            if ($pdo->inTransaction()) {
+                $pdo->rollBack();
+            }
+        }
     }
 }
