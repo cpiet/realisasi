@@ -76,7 +76,7 @@
 </div>
 
 <div class="row g-3">
-  <div class="col-lg-7">
+  <div class="col-lg-6">
     <!-- Form Input Pagu DIPA -->
     <div class="card-simran border-primary border-2 shadow-sm mb-4">
       <div class="d-flex justify-content-between align-items-center mb-3">
@@ -151,7 +151,7 @@
     </div>
   </div>
 
-  <div class="col-lg-5">
+  <div class="col-lg-6">
     <!-- Target RPD Triwulan -->
     <div class="card-simran mb-4">
       <div class="mb-3">
@@ -166,14 +166,14 @@
         <input type="hidden" name="fiscal_year_id" value="<?= esc($active_year['id']) ?>">
 
         <div class="table-responsive mb-3">
-          <table class="table-simran align-middle">
-            <thead>
+          <table class="table table-sm align-middle mb-0" style="font-size: 13px;">
+            <thead class="table-light">
               <tr>
-                <th>Jenis Belanja</th>
-                <th class="text-center" style="width: 65px;">TW I</th>
-                <th class="text-center" style="width: 65px;">TW II</th>
-                <th class="text-center" style="width: 65px;">TW III</th>
-                <th class="text-center" style="width: 65px;">TW IV</th>
+                <th class="ps-2">Jenis Belanja</th>
+                <th class="text-center px-1" style="width: 72px;">TW I</th>
+                <th class="text-center px-1" style="width: 72px;">TW II</th>
+                <th class="text-center px-1" style="width: 72px;">TW III</th>
+                <th class="text-center px-1" style="width: 72px;">TW IV</th>
               </tr>
             </thead>
             <tbody>
@@ -181,18 +181,18 @@
                 $t = $targets[$bt['id']] ?? ['q1' => 0, 'q2' => 0, 'q3' => 0, 'q4' => 0];
               ?>
                 <tr>
-                  <td><b><?= esc($bt['name']) ?></b></td>
-                  <td>
-                    <input type="number" class="form-control-simran text-center p-1" name="targets[<?= $bt['id'] ?>][q1]" value="<?= $t['q1'] ?>" min="0" max="100" step="0.1" required>
+                  <td class="ps-2 text-nowrap"><b><?= esc($bt['name']) ?></b></td>
+                  <td class="px-1">
+                    <input type="number" class="form-control form-control-sm text-center fw-semibold px-1" name="targets[<?= $bt['id'] ?>][q1]" value="<?= $t['q1'] ?>" min="0" max="100" step="0.1" required>
                   </td>
-                  <td>
-                    <input type="number" class="form-control-simran text-center p-1" name="targets[<?= $bt['id'] ?>][q2]" value="<?= $t['q2'] ?>" min="0" max="100" step="0.1" required>
+                  <td class="px-1">
+                    <input type="number" class="form-control form-control-sm text-center fw-semibold px-1" name="targets[<?= $bt['id'] ?>][q2]" value="<?= $t['q2'] ?>" min="0" max="100" step="0.1" required>
                   </td>
-                  <td>
-                    <input type="number" class="form-control-simran text-center p-1" name="targets[<?= $bt['id'] ?>][q3]" value="<?= $t['q3'] ?>" min="0" max="100" step="0.1" required>
+                  <td class="px-1">
+                    <input type="number" class="form-control form-control-sm text-center fw-semibold px-1" name="targets[<?= $bt['id'] ?>][q3]" value="<?= $t['q3'] ?>" min="0" max="100" step="0.1" required>
                   </td>
-                  <td>
-                    <input type="number" class="form-control-simran text-center p-1" name="targets[<?= $bt['id'] ?>][q4]" value="<?= $t['q4'] ?>" min="0" max="100" step="0.1" required>
+                  <td class="px-1">
+                    <input type="number" class="form-control form-control-sm text-center fw-semibold px-1" name="targets[<?= $bt['id'] ?>][q4]" value="<?= $t['q4'] ?>" min="0" max="100" step="0.1" required>
                   </td>
                 </tr>
               <?php endforeach; ?>
