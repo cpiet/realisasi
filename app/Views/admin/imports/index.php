@@ -19,7 +19,7 @@
           <label for="fiscal_year_id" class="form-label text-muted" style="font-size: 12.5px; font-weight: 500;">Tahun Anggaran Target</label>
           <select class="form-select-simran" id="fiscal_year_id" name="fiscal_year_id" required>
             <?php foreach ($all_years as $fy): ?>
-              <option value="<?= $fy['id'] ?>" <?= $active_year && $active_year['id'] == $fy['id'] ? 'selected' : '' ?>>
+              <option value="<?= $fy['id'] ?>" data-year="<?= esc($fy['year']) ?>" <?= $active_year && $active_year['id'] == $fy['id'] ? 'selected' : '' ?>>
                 <?= esc($fy['name']) ?> <?= $fy['is_active'] ? '(Aktif Default)' : '' ?>
               </option>
             <?php endforeach; ?>
@@ -37,6 +37,11 @@
         <div class="mb-4">
           <label for="excel_file" class="form-label text-muted" style="font-size: 12.5px; font-weight: 500;">Pilih File Excel (.xlsx / .xls)</label>
           <input type="file" class="form-control-simran" id="excel_file" name="excel_file" accept=".xlsx,.xls" required>
+        </div>
+
+        <div id="yearMismatchWarn" class="alert alert-warning border-warning mb-3" style="display: none; font-size: 12.5px;">
+          <i class="bi bi-exclamation-triangle-fill me-1"></i>
+          <strong>Peringatan Tahun Anggaran:</strong> Nama file mengandung tahun <strong id="warnFileYear"></strong>, sedangkan target yang dipilih adalah <strong id="warnTargetYear"></strong>. Pastikan Tahun Anggaran Target sudah benar sebelum melanjutkan!
         </div>
 
         <div class="upload-actions d-flex gap-2">
@@ -83,4 +88,38 @@
   </div>
 </div>
 
+<?= $this->endSection() ?>
+
+<?= $this->section('scripts') ?>
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const fySel = document.getElementById('fiscal_year_id');
+  const fileInp = document.getElementById('excel_file');
+  const warnBox = document.getElementById('yearMismatchWarn');
+  const warnFileYear = document.getElementById('warnFileYear');
+  const warnTargetYear = document.getElementById('warnTargetYear');
+
+  function checkYearMismatch() {
+    if (!fySel || !fileInp || !warnBox) return;
+    const file = fileInp.files && fileInp.files[0];
+    if (!file) {
+      warnBox.style.display = 'none';
+      return;
+    }
+    const match = file.name.match(/\b(20\d{2})\b/);
+    const opt = fySel.options[fySel.selectedIndex];
+    const targetYear = opt ? opt.getAttribute('data-year') : '';
+    if (match && targetYear && match[1] !== targetYear) {
+      warnFileYear.textContent = 'T.A. ' + match[1];
+      warnTargetYear.textContent = 'T.A. ' + targetYear;
+      warnBox.style.display = 'block';
+    } else {
+      warnBox.style.display = 'none';
+    }
+  }
+
+  if (fySel) fySel.addEventListener('change', checkYearMismatch);
+  if (fileInp) fileInp.addEventListener('change', checkYearMismatch);
+});
+</script>
 <?= $this->endSection() ?>
