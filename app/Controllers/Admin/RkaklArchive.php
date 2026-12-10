@@ -5,6 +5,7 @@ namespace App\Controllers\Admin;
 use App\Controllers\BaseController;
 use App\Models\RkaklArchiveRepository;
 use App\Services\RkaklAdkParser;
+use App\Services\RkaklPdfParser;
 use PhpOffice\PhpSpreadsheet\Spreadsheet;
 use PhpOffice\PhpSpreadsheet\Writer\Xlsx;
 
@@ -62,8 +63,14 @@ class RkaklArchive extends BaseController
         }
 
         try {
-            $parser = new RkaklAdkParser();
-            $parsed = $parser->parseArchive($adkFile->getTempName());
+            $ext = strtolower((string)$adkFile->getClientExtension());
+            if ($ext === 'pdf') {
+                $parser = new RkaklPdfParser();
+                $parsed = $parser->parsePdf($adkFile->getTempName());
+            } else {
+                $parser = new RkaklAdkParser();
+                $parsed = $parser->parseArchive($adkFile->getTempName());
+            }
         } catch (\Throwable $e) {
             return $this->response->setJSON([
                 'success' => false,
@@ -110,28 +117,42 @@ class RkaklArchive extends BaseController
 
         $tmpPath = $adkFile->getTempName();
         $origName = $adkFile->getClientName();
+        $ext = strtolower((string)$adkFile->getClientExtension());
 
         try {
-            $parser = new RkaklAdkParser();
-            $parsed = $parser->parseArchive($tmpPath);
+            if ($ext === 'pdf') {
+                $parser = new RkaklPdfParser();
+                $parsed = $parser->parsePdf($tmpPath);
+            } else {
+                $parser = new RkaklAdkParser();
+                $parsed = $parser->parseArchive($tmpPath);
+            }
         } catch (\Throwable $e) {
-            return redirect()->back()->with('error', 'Gagal memproses file ADK: ' . $e->getMessage());
+            return redirect()->back()->with('error', 'Gagal memproses file RKAKL: ' . $e->getMessage());
         }
 
         if ($revisionLabel === '') {
             $revisionLabel = 'RKAKL T.A. ' . $parsed['year'] . ' (' . date('d/m/Y H:i') . ')';
         }
 
-        // Handle optional PDF upload
+        // Handle PDF archiving (either uploaded as main file or optional attachment)
         $pdfStoredName = null;
-        $pdfFile = $this->request->getFile('pdf_file');
-        if ($pdfFile && $pdfFile->isValid() && strtolower($pdfFile->getClientExtension()) === 'pdf') {
-            $pdfDir = WRITEPATH . 'uploads/rkakl_pdfs';
+        $pdfDir = WRITEPATH . 'uploads/rkakl_pdfs';
+        if ($ext === 'pdf') {
             if (!is_dir($pdfDir)) {
                 mkdir($pdfDir, 0775, true);
             }
             $pdfStoredName = 'rkakl_' . $parsed['year'] . '_' . date('Ymd_His') . '_' . bin2hex(random_bytes(3)) . '.pdf';
-            $pdfFile->move($pdfDir, $pdfStoredName);
+            $adkFile->move($pdfDir, $pdfStoredName);
+        } else {
+            $pdfFile = $this->request->getFile('pdf_file');
+            if ($pdfFile && $pdfFile->isValid() && strtolower($pdfFile->getClientExtension()) === 'pdf') {
+                if (!is_dir($pdfDir)) {
+                    mkdir($pdfDir, 0775, true);
+                }
+                $pdfStoredName = 'rkakl_' . $parsed['year'] . '_' . date('Ymd_His') . '_' . bin2hex(random_bytes(3)) . '.pdf';
+                $pdfFile->move($pdfDir, $pdfStoredName);
+            }
         }
 
         $snapshotId = $this->repo->saveSnapshot(
@@ -148,7 +169,57 @@ class RkaklArchive extends BaseController
         $modeText = $mode === 'overwrite_latest' ? 'menimpa versi aktif' : 'disimpan sebagai revisi baru';
 
         return redirect()->to(base_url('admin/rkakl-archive'))
-            ->with('success', "ADK T.A. {$parsed['year']} ({$revisionLabel}) berhasil {$modeText}: " . count($parsed['items']) . " item belanja, total {$totFormatted} (ID #{$snapshotId}).");
+            ->with('success', "RKAKL T.A. {$parsed['year']} ({$revisionLabel}) berhasil {$modeText}: " . count($parsed['items']) . " item belanja, total {$totFormatted} (ID #{$snapshotId}).");
+    }
+
+    public function uploadManual()
+    {
+        $year = (int)$this->request->getPost('year');
+        if ($year < 2000 || $year > 2099) {
+            return redirect()->back()->with('error', 'Tahun anggaran tidak valid.');
+        }
+
+        $cleanNum = static fn($v) => (float)preg_replace('/[^0-9]/', '', (string)$v);
+        $t51 = $cleanNum($this->request->getPost('total_51'));
+        $t52 = $cleanNum($this->request->getPost('total_52'));
+        $t53 = $cleanNum($this->request->getPost('total_53'));
+        $all = $t51 + $t52 + $t53;
+
+        $mode = $this->request->getPost('upload_mode') === 'overwrite_latest' ? 'overwrite_latest' : 'new_revision';
+        $revisionLabel = trim((string)$this->request->getPost('revision_label')) ?: ('RKAKL Manual T.A. ' . $year);
+        $notes = trim((string)$this->request->getPost('notes'));
+        $actor = (string)(session()->get('name') ?? session()->get('username') ?? 'Admin');
+
+        $pdfStoredName = null;
+        $origName = 'Input_Manual_' . $year;
+        $pdfFile = $this->request->getFile('pdf_file');
+        if ($pdfFile && $pdfFile->isValid() && strtolower($pdfFile->getClientExtension()) === 'pdf') {
+            $pdfDir = WRITEPATH . 'uploads/rkakl_pdfs';
+            if (!is_dir($pdfDir)) {
+                mkdir($pdfDir, 0775, true);
+            }
+            $origName = $pdfFile->getClientName();
+            $pdfStoredName = 'rkakl_' . $year . '_' . date('Ymd_His') . '_' . bin2hex(random_bytes(3)) . '.pdf';
+            $pdfFile->move($pdfDir, $pdfStoredName);
+        }
+
+        $parsed = [
+            'year'        => $year,
+            'satker_code' => '642321',
+            'totals'      => [
+                '51'     => $t51,
+                '52'     => $t52,
+                '53'     => $t53,
+                'other'  => 0.0,
+                'all'    => $all,
+                'blokir' => 0.0,
+            ],
+            'items' => [],
+        ];
+
+        $snapshotId = $this->repo->saveSnapshot($parsed, $mode, $revisionLabel, $origName, $pdfStoredName, $notes, $actor);
+        return redirect()->to(base_url('admin/rkakl-archive'))
+            ->with('success', "Ringkasan RKAKL T.A. {$year} ({$revisionLabel}) berhasil disimpan: Rp " . number_format($all, 0, ',', '.') . " (ID #{$snapshotId}).");
     }
 
     public function setLatest(int $id)

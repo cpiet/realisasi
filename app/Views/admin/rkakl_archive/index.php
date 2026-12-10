@@ -371,57 +371,119 @@
   </div>
 </div>
 
-<!-- UPLOAD ADK MODAL -->
+<!-- UPLOAD ADK / PDF MODAL -->
 <div class="modal fade" id="uploadAdkModal" tabindex="-1" aria-hidden="true">
   <div class="modal-dialog modal-dialog-centered">
     <div class="modal-content card-simran p-0 border-0" style="border-radius: 16px; overflow: hidden;">
       <div class="modal-header border-bottom px-4 py-3">
-        <h5 class="modal-title h6 fw-bold mb-0"><i class="bi bi-cloud-arrow-up-fill text-primary me-2"></i>Upload Arsip ADK SAKTI</h5>
+        <h5 class="modal-title h6 fw-bold mb-0"><i class="bi bi-cloud-arrow-up-fill text-primary me-2"></i>Upload Arsip RKAKL (ADK / PDF)</h5>
         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
       </div>
-      <form method="post" action="<?= base_url('admin/rkakl-archive/upload') ?>" enctype="multipart/form-data">
-        <?= csrf_field() ?>
-        <div class="modal-body p-4 d-flex flex-column gap-3">
-          <div>
-            <label class="form-label fw-semibold small">1. File ADK Asli SAKTI (.s24 / .s25 / .s26 / .s27 / .zip) <span class="text-danger">*</span></label>
-            <input type="file" name="adk_file" id="adkFileInput" class="form-control" required>
-            <div class="form-text">Saat file dipilih, aplikasi otomatis mengecek Tahun Anggaran &amp; rincian pagu di dalamnya sebelum disimpan.</div>
-          </div>
+      <div class="px-4 pt-3">
+        <ul class="nav nav-pills nav-fill gap-2" role="tablist" style="font-size: 12.5px;">
+          <li class="nav-item" role="presentation">
+            <button class="nav-link active rounded-pill py-1" data-bs-toggle="pill" data-bs-target="#pane-upload-auto" type="button" role="tab">
+              ADK / PDF Teks Otomatis
+            </button>
+          </li>
+          <li class="nav-item" role="presentation">
+            <button class="nav-link rounded-pill py-1" data-bs-toggle="pill" data-bs-target="#pane-upload-manual" type="button" role="tab">
+              Input Ringkas (PDF Scan)
+            </button>
+          </li>
+        </ul>
+      </div>
+      <div class="tab-content">
+        <div class="tab-pane fade show active" id="pane-upload-auto" role="tabpanel">
+          <form method="post" action="<?= base_url('admin/rkakl-archive/upload') ?>" enctype="multipart/form-data">
+            <?= csrf_field() ?>
+            <div class="modal-body p-4 d-flex flex-column gap-3">
+              <div>
+                <label class="form-label fw-semibold small">1. File ADK SAKTI (.s20–.s27 / .zip) atau PDF RKAKL Lama (.pdf) <span class="text-danger">*</span></label>
+                <input type="file" name="adk_file" id="adkFileInput" class="form-control" required>
+                <div class="form-text">Mendukung ADK SAKTI (2020–2027+) maupun PDF teks RKAKL (2019 ke bawah). Tahun &amp; pagu terdeteksi otomatis.</div>
+              </div>
 
-          <!-- Auto-Inspect Preview Box -->
-          <div id="adkInspectBox" class="p-3 rounded-3 border" style="display: none; background: var(--apple-blue-tint); border-color: var(--apple-blue-border) !important; font-size: 12.5px;">
-          </div>
+              <!-- Auto-Inspect Preview Box -->
+              <div id="adkInspectBox" class="p-3 rounded-3 border" style="display: none; background: var(--apple-blue-tint); border-color: var(--apple-blue-border) !important; font-size: 12.5px;">
+              </div>
 
-          <div>
-            <label class="form-label fw-semibold small">2. Mode Penyimpanan (Jika Tahun Sudah Ada)</label>
-            <select name="upload_mode" class="form-select">
-              <option value="new_revision" selected>Simpan sebagai Revisi Baru (Pertahankan History Lama)</option>
-              <option value="overwrite_latest">Overwrite Versi Aktif Terbaru (Timpa Data Aktif)</option>
-            </select>
-          </div>
+              <div>
+                <label class="form-label fw-semibold small">2. Mode Penyimpanan (Jika Tahun Sudah Ada)</label>
+                <select name="upload_mode" class="form-select">
+                  <option value="new_revision" selected>Simpan sebagai Revisi Baru (Pertahankan History Lama)</option>
+                  <option value="overwrite_latest">Overwrite Versi Aktif Terbaru (Timpa Data Aktif)</option>
+                </select>
+              </div>
 
-          <div>
-            <label class="form-label fw-semibold small">3. Label Versi / Revisi</label>
-            <input type="text" name="revision_label" class="form-control" placeholder="Contoh: Alokasi Awal (AA) / Revisi 1 Pemotongan">
-          </div>
+              <div>
+                <label class="form-label fw-semibold small">3. Label Versi / Revisi</label>
+                <input type="text" name="revision_label" class="form-control" placeholder="Contoh: Alokasi Awal (AA) / Revisi 1 Pemotongan">
+              </div>
 
-          <div>
-            <label class="form-label fw-semibold small">4. Lampiran PDF RKAKL (Opsional)</label>
-            <input type="file" name="pdf_file" class="form-control" accept=".pdf">
-          </div>
+              <div>
+                <label class="form-label fw-semibold small">4. Lampiran PDF RKAKL (Opsional, jika upload ADK)</label>
+                <input type="file" name="pdf_file" class="form-control" accept=".pdf">
+              </div>
 
-          <div>
-            <label class="form-label fw-semibold small">5. Catatan Perubahan (Opsional)</label>
-            <textarea name="notes" class="form-control" rows="2" placeholder="Contoh: Pemotongan anggaran belanja barang 15% sesuai surat Menkeu"></textarea>
-          </div>
+              <div>
+                <label class="form-label fw-semibold small">5. Catatan Perubahan (Opsional)</label>
+                <textarea name="notes" class="form-control" rows="2" placeholder="Contoh: Pemotongan anggaran belanja barang 15% sesuai surat Menkeu"></textarea>
+              </div>
+            </div>
+            <div class="modal-footer border-top px-4 py-3">
+              <button type="button" class="btn btn-outline-secondary btn-sm rounded-pill px-3" data-bs-dismiss="modal">Batal</button>
+              <button type="submit" class="btn btn-primary btn-sm rounded-pill px-4">
+                <i class="bi bi-check-lg me-1"></i> Proses &amp; Arsipkan
+              </button>
+            </div>
+          </form>
         </div>
-        <div class="modal-footer border-top px-4 py-3">
-          <button type="button" class="btn btn-outline-secondary btn-sm rounded-pill px-3" data-bs-dismiss="modal">Batal</button>
-          <button type="submit" class="btn btn-primary btn-sm rounded-pill px-4">
-            <i class="bi bi-check-lg me-1"></i> Proses &amp; Arsipkan
-          </button>
+
+        <div class="tab-pane fade" id="pane-upload-manual" role="tabpanel">
+          <form method="post" action="<?= base_url('admin/rkakl-archive/upload-manual') ?>" enctype="multipart/form-data">
+            <?= csrf_field() ?>
+            <div class="modal-body p-4 d-flex flex-column gap-3">
+              <div class="row g-2">
+                <div class="col-4">
+                  <label class="form-label fw-semibold small">Tahun <span class="text-danger">*</span></label>
+                  <input type="number" name="year" class="form-control" min="2005" max="2035" placeholder="2018" required>
+                </div>
+                <div class="col-8">
+                  <label class="form-label fw-semibold small">Label Versi</label>
+                  <input type="text" name="revision_label" class="form-control" placeholder="DIPA Awal 2018">
+                </div>
+              </div>
+              <div>
+                <label class="form-label fw-semibold small">Total Belanja Pegawai (51)</label>
+                <input type="text" name="total_51" class="form-control font-monospace" placeholder="0" required>
+              </div>
+              <div>
+                <label class="form-label fw-semibold small">Total Belanja Barang (52)</label>
+                <input type="text" name="total_52" class="form-control font-monospace" placeholder="0" required>
+              </div>
+              <div>
+                <label class="form-label fw-semibold small">Total Belanja Modal (53)</label>
+                <input type="text" name="total_53" class="form-control font-monospace" placeholder="0" required>
+              </div>
+              <div>
+                <label class="form-label fw-semibold small">Lampiran PDF Scan (Opsional)</label>
+                <input type="file" name="pdf_file" class="form-control" accept=".pdf">
+              </div>
+              <div>
+                <label class="form-label fw-semibold small">Catatan</label>
+                <input type="text" name="notes" class="form-control" placeholder="Arsip scan RKAKL lama">
+              </div>
+            </div>
+            <div class="modal-footer border-top px-4 py-3">
+              <button type="button" class="btn btn-outline-secondary btn-sm rounded-pill px-3" data-bs-dismiss="modal">Batal</button>
+              <button type="submit" class="btn btn-primary btn-sm rounded-pill px-4">
+                <i class="bi bi-check-lg me-1"></i> Simpan Ringkasan
+              </button>
+            </div>
+          </form>
         </div>
-      </form>
+      </div>
     </div>
   </div>
 </div>
