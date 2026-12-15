@@ -227,7 +227,13 @@
       <h2 class="h5 fw-bold mb-0 text-dark">RENCANA PENARIKAN ANGGARAN (RPA)</h2>
       <span class="badge bg-primary px-2 py-1">T.A. <?= esc($fy['year'] ?? date('Y')) ?></span>
       <span class="badge bg-warning text-dark border border-dark-subtle px-2 py-1">
-        <?= $revision ? 'Revisi ' . esc($revision['revision_no']) : 'Belum Ada Revisi' ?>
+        <?php if (!$revision): ?>
+          Belum Ada Data RPA
+        <?php elseif ((int)($revision['revision_no'] ?? 0) <= 0): ?>
+          Alokasi Awal (Belum Revisi)
+        <?php else: ?>
+          Revisi <?= esc($revision['revision_no']) ?>
+        <?php endif; ?>
       </span>
     </div>
     <div class="text-muted small mt-1">
@@ -329,9 +335,15 @@
     </div>
   </div>
 
+  <?php
+    $tw1 = ($officialTotals['months'][1] ?? 0) + ($officialTotals['months'][2] ?? 0) + ($officialTotals['months'][3] ?? 0);
+    $tw2 = ($officialTotals['months'][4] ?? 0) + ($officialTotals['months'][5] ?? 0) + ($officialTotals['months'][6] ?? 0);
+    $tw3 = ($officialTotals['months'][7] ?? 0) + ($officialTotals['months'][8] ?? 0) + ($officialTotals['months'][9] ?? 0);
+    $tw4 = ($officialTotals['months'][10] ?? 0) + ($officialTotals['months'][11] ?? 0) + ($officialTotals['months'][12] ?? 0);
+  ?>
   <div class="col-12 col-sm-6 col-xl-3">
     <div class="card-simran h-100 p-2 px-3 border-start border-4 border-primary mb-0">
-      <div class="text-muted small fw-semibold text-uppercase" style="font-size: 11px;">Rencana 4 Bulan Akhir (Sep-Des)</div>
+      <div class="text-muted small fw-semibold text-uppercase" style="font-size: 11px;">Rencana <?= esc($periodLabel) ?></div>
       <div class="h5 fw-bold text-primary mb-0">Rp <?= number_format($grandPeriodTotal, 0, ',', '.') ?></div>
       <div class="text-muted small" style="font-size: 11px;"><?= number_format($percentPeriod, 1, ',', '.') ?>% dari seluruh pagu DIPA</div>
     </div>
@@ -339,28 +351,28 @@
 
   <div class="col-12 col-sm-6 col-xl-3">
     <div class="card-simran h-100 p-2 px-3 border-start border-4 border-success mb-0">
-      <div class="text-muted small fw-semibold text-uppercase" style="font-size: 11px;">Rencana September &amp; Oktober</div>
+      <div class="text-muted small fw-semibold text-uppercase" style="font-size: 11px;">Triwulan I &amp; II (Jan - Jun)</div>
       <div class="d-flex justify-content-between align-items-center" style="font-size: 12px;">
-        <span class="text-muted">September:</span>
-        <span class="fw-bold font-monospace">Rp <?= number_format($officialTotals['months'][9] ?? 0, 0, ',', '.') ?></span>
+        <span class="text-muted">TW I (Jan-Mar):</span>
+        <span class="fw-bold font-monospace">Rp <?= number_format($tw1, 0, ',', '.') ?></span>
       </div>
       <div class="d-flex justify-content-between align-items-center" style="font-size: 12px;">
-        <span class="text-muted">Oktober:</span>
-        <span class="fw-bold font-monospace">Rp <?= number_format($officialTotals['months'][10] ?? 0, 0, ',', '.') ?></span>
+        <span class="text-muted">TW II (Apr-Jun):</span>
+        <span class="fw-bold font-monospace">Rp <?= number_format($tw2, 0, ',', '.') ?></span>
       </div>
     </div>
   </div>
 
   <div class="col-12 col-sm-6 col-xl-3">
     <div class="card-simran h-100 p-2 px-3 border-start border-4 border-info mb-0">
-      <div class="text-muted small fw-semibold text-uppercase" style="font-size: 11px;">Rencana November &amp; Desember</div>
+      <div class="text-muted small fw-semibold text-uppercase" style="font-size: 11px;">Triwulan III &amp; IV (Jul - Des)</div>
       <div class="d-flex justify-content-between align-items-center" style="font-size: 12px;">
-        <span class="text-muted">November:</span>
-        <span class="fw-bold font-monospace">Rp <?= number_format($officialTotals['months'][11] ?? 0, 0, ',', '.') ?></span>
+        <span class="text-muted">TW III (Jul-Sep):</span>
+        <span class="fw-bold font-monospace">Rp <?= number_format($tw3, 0, ',', '.') ?></span>
       </div>
       <div class="d-flex justify-content-between align-items-center" style="font-size: 12px;">
-        <span class="text-muted">Desember:</span>
-        <span class="fw-bold font-monospace">Rp <?= number_format($officialTotals['months'][12] ?? 0, 0, ',', '.') ?></span>
+        <span class="text-muted">TW IV (Okt-Des):</span>
+        <span class="fw-bold font-monospace">Rp <?= number_format($tw4, 0, ',', '.') ?></span>
       </div>
     </div>
   </div>
@@ -377,13 +389,9 @@
     <div class="d-flex align-items-center gap-2 flex-wrap">
       <span class="small fw-semibold text-muted text-uppercase" style="font-size: 11px;">Periode:</span>
       <div class="btn-group btn-group-sm flex-wrap" role="group">
-        <a href="<?= base_url('admin/rpa?period=end4' . $yearQuery . $searchQuery) ?>"
-           class="btn <?= $period === 'end4' ? 'btn-primary fw-bold' : 'btn-outline-secondary' ?>">
-          <i class="bi bi-calendar4-week me-1"></i> 4 Bulan Akhir (Sep - Des)
-        </a>
         <a href="<?= base_url('admin/rpa?period=all' . $yearQuery . $searchQuery) ?>"
            class="btn <?= $period === 'all' ? 'btn-primary fw-bold' : 'btn-outline-secondary' ?>">
-          Semua (12 Bulan)
+          <i class="bi bi-calendar3 me-1"></i> Semua (12 Bulan)
         </a>
         <a href="<?= base_url('admin/rpa?period=q1' . $yearQuery . $searchQuery) ?>"
            class="btn <?= $period === 'q1' ? 'btn-primary fw-bold' : 'btn-outline-secondary' ?>">
@@ -400,6 +408,10 @@
         <a href="<?= base_url('admin/rpa?period=q4' . $yearQuery . $searchQuery) ?>"
            class="btn <?= $period === 'q4' ? 'btn-primary fw-bold' : 'btn-outline-secondary' ?>">
           Triwulan IV
+        </a>
+        <a href="<?= base_url('admin/rpa?period=end4' . $yearQuery . $searchQuery) ?>"
+           class="btn <?= $period === 'end4' ? 'btn-primary fw-bold' : 'btn-outline-secondary' ?>">
+          4 Bulan Akhir (Sep - Des)
         </a>
       </div>
     </div>

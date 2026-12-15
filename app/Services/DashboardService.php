@@ -294,22 +294,47 @@ class DashboardService
                     $rpaCumulative[] = round($rpaCumAcc, 2);
                 }
 
-                // Target 4 Bulan Akhir (Sep - Des)
-                $q4Total = $rpaMonthly[9] + $rpaMonthly[10] + $rpaMonthly[11] + $rpaMonthly[12];
+                // Target per Triwulan & Puncak Riil dari RPA (12 Bulan)
+                $q1Total = $rpaMonthly[1] + $rpaMonthly[2] + $rpaMonthly[3];
+                $q2Total = $rpaMonthly[4] + $rpaMonthly[5] + $rpaMonthly[6];
+                $q3Total = $rpaMonthly[7] + $rpaMonthly[8] + $rpaMonthly[9];
+                $q4Total = $rpaMonthly[10] + $rpaMonthly[11] + $rpaMonthly[12];
                 $q4Pct = $rpaCeiling > 0 ? round(($q4Total / $rpaCeiling) * 100, 1) : 0;
 
-                // Top 5 Kegiatan Strategis dengan Target Terbesar di Q4
+                $monthFullNames = [
+                    1 => 'Januari', 2 => 'Februari', 3 => 'Maret', 4 => 'April',
+                    5 => 'Mei', 6 => 'Juni', 7 => 'Juli', 8 => 'Agustus',
+                    9 => 'September', 10 => 'Oktober', 11 => 'November', 12 => 'Desember',
+                ];
+                $peakMonth = 1;
+                $peakAmount = -1.0;
+                for ($m = 1; $m <= 12; $m++) {
+                    if ($rpaMonthly[$m] > $peakAmount) {
+                        $peakAmount = $rpaMonthly[$m];
+                        $peakMonth = $m;
+                    }
+                }
+                if ($peakAmount < 0) {
+                    $peakAmount = 0.0;
+                }
+                $peakPct = $rpaCeiling > 0 ? round(($peakAmount / $rpaCeiling) * 100, 1) : 0;
+
+                // Top 5 Kegiatan Strategis dengan Pagu / Penarikan Terbesar di RPA
                 $db = db_connect();
-                $topQ4Items = $db->query("
+                $peakCol = 'month_' . (int)$peakMonth;
+                $topYearItems = $db->query("
                     SELECT activity_code, activity_name, ceiling,
-                           (month_9 + month_10 + month_11 + month_12) as q4_total,
-                           month_9, month_10, month_11, month_12
+                           (month_1 + month_2 + month_3) as q1_total,
+                           (month_4 + month_5 + month_6) as q2_total,
+                           (month_7 + month_8 + month_9) as q3_total,
+                           (month_10 + month_11 + month_12) as q4_total,
+                           {$peakCol} as peak_val
                     FROM rpa_items
                     WHERE revision_id = ?
                       AND activity_code NOT LIKE '060.01.%'
                       AND activity_code != ''
-                      AND (month_9 + month_10 + month_11 + month_12) > 0
-                    ORDER BY q4_total DESC
+                      AND ceiling > 0
+                    ORDER BY ceiling DESC
                     LIMIT 5
                 ", [$rpaRevision['id']])->getResultArray();
 
@@ -318,13 +343,16 @@ class DashboardService
                     'ceiling'        => $rpaCeiling,
                     'monthly'        => $rpaMonthly,
                     'cumulative'     => $rpaCumulative,
+                    'q1_total'       => $q1Total,
+                    'q2_total'       => $q2Total,
+                    'q3_total'       => $q3Total,
                     'q4_total'       => $q4Total,
                     'q4_pct'         => $q4Pct,
-                    'sep'            => $rpaMonthly[9],
-                    'okt'            => $rpaMonthly[10],
-                    'nov'            => $rpaMonthly[11],
-                    'des'            => $rpaMonthly[12],
-                    'top_q4_items'   => $topQ4Items,
+                    'peak_month'     => $peakMonth,
+                    'peak_name'      => $monthFullNames[$peakMonth] ?? 'Desember',
+                    'peak_amount'    => $peakAmount,
+                    'peak_pct'       => $peakPct,
+                    'top_items'      => $topYearItems,
                 ];
             }
         } catch (\Throwable $e) {

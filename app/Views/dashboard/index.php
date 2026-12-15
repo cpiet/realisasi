@@ -136,24 +136,28 @@
 </section>
 <!-- END: Primary Executive KPI Cards -->
 
-<!-- BEGIN: Target Penarikan Anggaran Akhir Tahun (RPA) -->
-<?php if (!empty($rpa_data)): ?>
+<!-- BEGIN: Rencana Penarikan Anggaran (RPA) -->
+<?php if (!empty($rpa_data)):
+  $revNo = (int)($rpa_data['revision']['revision_no'] ?? 0);
+  $revLabel = $revNo <= 0 ? 'Alokasi Awal (Belum Revisi)' : ('Revisi ' . $revNo);
+  $rpaCeil = max(1, (float)($rpa_data['ceiling'] ?? 0));
+?>
 <section class="card-simran p-0 overflow-hidden mb-4">
   <!-- Section Header -->
   <div class="p-4 border-bottom d-flex flex-column flex-lg-row justify-content-between align-items-start align-items-lg-center gap-3" style="background: var(--apple-card-subtle);">
     <div class="d-flex align-items-center gap-3 flex-wrap">
       <span class="pill pill-orange fw-bold">RPA T.A. <?= esc($selected_year['year']) ?></span>
       <div>
-        <h2 class="h6 fw-bold mb-0" style="color: var(--apple-charcoal);">Target Penarikan Anggaran Akhir Tahun (September s.d. Desember)</h2>
+        <h2 class="h6 fw-bold mb-0" style="color: var(--apple-charcoal);">Rencana Penarikan Anggaran (RPA) Triwulan I – IV</h2>
         <div class="text-muted small mt-0.5">
-          Revisi <?= esc($rpa_data['revision']['revision_no'] ?? '-') ?> · Sesuai Rencana Penarikan Anggaran DIPA Resmi
+          <?= esc($revLabel) ?> · Sesuai Rencana Penarikan Anggaran DIPA Resmi
         </div>
       </div>
     </div>
     <div class="d-flex align-items-center gap-2 flex-wrap">
-      <a href="<?= base_url('kegiatan/uraian?year=' . esc($selected_year['year'])) ?>" class="btn-simran btn-simran-sm" title="Lihat 110 Rincian Operasional Kegiatan">
+      <a href="<?= base_url('kegiatan/uraian?year=' . esc($selected_year['year'])) ?>" class="btn-simran btn-simran-sm" title="Lihat Rincian Operasional Kegiatan">
         <i class="bi bi-card-checklist text-primary"></i>
-        <span>Uraian Kegiatan (110 Giat)</span>
+        <span>Uraian Kegiatan</span>
       </a>
       <a href="<?= base_url('admin/rpa?year=' . esc($selected_year['year'])) ?>" class="btn-simran btn-simran-sm btn-simran-primary" title="Buka Lembar Kerja RPA Lengkap">
         <span>Buka Lembar Kerja RPA T.A. <?= esc($selected_year['year']) ?></span>
@@ -162,15 +166,54 @@
     </div>
   </div>
 
-  <!-- 5 Milestone Mini Cards -->
+  <!-- 5 Milestone Mini Cards (TW I - IV + Puncak Riil RPA) -->
   <div class="p-4 grid-milestones border-bottom" style="background: var(--apple-card);">
     <div class="row g-3">
-      <!-- Q4 Total -->
-      <div class="col-12 col-md-4 col-xl-3">
-        <div class="card-simran-subtle h-100 d-flex flex-column justify-content-between" style="background: var(--apple-blue-tint); border-color: var(--apple-blue-border);">
-          <span class="kpi-label" style="color: var(--apple-blue);">ALOKASI 4 BULAN AKHIR (Q4)</span>
+      <!-- TW I -->
+      <div class="col-6 col-md-4 col-xl-2">
+        <div class="card-simran-subtle h-100 d-flex flex-column justify-content-between">
+          <span class="kpi-label">TRIWULAN I (JAN–MAR)</span>
           <div class="mt-2">
-            <div class="h5 fw-bold font-mono tabular-nums mb-1" style="color: var(--apple-charcoal);">
+            <div class="h6 fw-bold font-mono tabular-nums mb-1" style="color: var(--apple-charcoal);">
+              Rp <?= number_format($rpa_data['q1_total'] / 1e9, 2, ',', '.') ?> M
+            </div>
+            <div class="small text-muted font-mono tabular-nums"><?= number_format(($rpa_data['q1_total'] / $rpaCeil) * 100, 1, ',', '.') ?>% Pagu</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TW II -->
+      <div class="col-6 col-md-4 col-xl-2">
+        <div class="card-simran-subtle h-100 d-flex flex-column justify-content-between">
+          <span class="kpi-label">TRIWULAN II (APR–JUN)</span>
+          <div class="mt-2">
+            <div class="h6 fw-bold font-mono tabular-nums mb-1" style="color: var(--apple-charcoal);">
+              Rp <?= number_format($rpa_data['q2_total'] / 1e9, 2, ',', '.') ?> M
+            </div>
+            <div class="small text-muted font-mono tabular-nums"><?= number_format(($rpa_data['q2_total'] / $rpaCeil) * 100, 1, ',', '.') ?>% Pagu</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TW III -->
+      <div class="col-6 col-md-4 col-xl-2">
+        <div class="card-simran-subtle h-100 d-flex flex-column justify-content-between">
+          <span class="kpi-label">TRIWULAN III (JUL–SEP)</span>
+          <div class="mt-2">
+            <div class="h6 fw-bold font-mono tabular-nums mb-1" style="color: var(--apple-charcoal);">
+              Rp <?= number_format($rpa_data['q3_total'] / 1e9, 2, ',', '.') ?> M
+            </div>
+            <div class="small text-muted font-mono tabular-nums"><?= number_format(($rpa_data['q3_total'] / $rpaCeil) * 100, 1, ',', '.') ?>% Pagu</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TW IV -->
+      <div class="col-6 col-md-6 col-xl-3">
+        <div class="card-simran-subtle h-100 d-flex flex-column justify-content-between" style="background: var(--apple-blue-tint); border-color: var(--apple-blue-border);">
+          <span class="kpi-label" style="color: var(--apple-blue);">TRIWULAN IV (OKT–DES)</span>
+          <div class="mt-2">
+            <div class="h6 fw-bold font-mono tabular-nums mb-1" style="color: var(--apple-charcoal);">
               Rp <?= number_format($rpa_data['q4_total'] / 1e9, 2, ',', '.') ?> M
             </div>
             <div class="small text-muted font-mono tabular-nums">
@@ -180,70 +223,33 @@
         </div>
       </div>
 
-      <!-- September -->
-      <div class="col-6 col-md-2 col-xl-2">
-        <div class="card-simran-subtle h-100 d-flex flex-column justify-content-between">
-          <span class="kpi-label">SEPTEMBER</span>
-          <div class="mt-2">
-            <div class="h6 fw-bold font-mono tabular-nums mb-1" style="color: var(--apple-charcoal);">
-              Rp <?= number_format($rpa_data['sep'] / 1e9, 2, ',', '.') ?> M
-            </div>
-            <div class="small text-muted font-mono tabular-nums text-truncate">Rp <?= number_format($rpa_data['sep'], 0, ',', '.') ?></div>
-          </div>
-        </div>
-      </div>
-
-      <!-- Oktober (Puncak) -->
-      <div class="col-6 col-md-2 col-xl-3">
+      <!-- Puncak Penarikan Riil RPA -->
+      <div class="col-12 col-md-6 col-xl-3">
         <div class="card-simran-subtle h-100 d-flex flex-column justify-content-between position-relative" style="background: var(--apple-orange-tint); border-color: var(--apple-orange-border);">
           <div class="d-flex justify-content-between align-items-center">
-            <span class="kpi-label" style="color: var(--apple-orange);">OKTOBER (PUNCAK DIPA)</span>
-            <span class="pill pill-orange" style="font-size: 9px; padding: 1px 6px;">★ PUNCAK</span>
+            <span class="kpi-label" style="color: var(--apple-orange);">PUNCAK: <?= strtoupper(esc($rpa_data['peak_name'])) ?></span>
+            <span class="pill pill-orange" style="font-size: 9px; padding: 1px 6px;">★ PUNCAK RPA</span>
           </div>
           <div class="mt-2">
-            <div class="h6 fw-bold font-mono tabular-nums mb-1" style="color: var(--apple-orange);">
-              Rp <?= number_format($rpa_data['okt'] / 1e9, 2, ',', '.') ?> M
+            <div class="h5 fw-bold font-mono tabular-nums mb-1" style="color: var(--apple-orange);">
+              Rp <?= number_format($rpa_data['peak_amount'] / 1e9, 2, ',', '.') ?> M
             </div>
-            <div class="small font-mono tabular-nums text-truncate" style="color: var(--apple-secondary);">Rp <?= number_format($rpa_data['okt'], 0, ',', '.') ?></div>
-          </div>
-        </div>
-      </div>
-
-      <!-- November -->
-      <div class="col-6 col-md-2 col-xl-2">
-        <div class="card-simran-subtle h-100 d-flex flex-column justify-content-between">
-          <span class="kpi-label">NOVEMBER</span>
-          <div class="mt-2">
-            <div class="h6 fw-bold font-mono tabular-nums mb-1" style="color: var(--apple-charcoal);">
-              Rp <?= number_format($rpa_data['nov'] / 1e9, 2, ',', '.') ?> M
+            <div class="small font-mono tabular-nums text-truncate" style="color: var(--apple-secondary);">
+              Rp <?= number_format($rpa_data['peak_amount'], 0, ',', '.') ?> (<?= number_format($rpa_data['peak_pct'], 1, ',', '.') ?>%)
             </div>
-            <div class="small text-muted font-mono tabular-nums text-truncate">Rp <?= number_format($rpa_data['nov'], 0, ',', '.') ?></div>
-          </div>
-        </div>
-      </div>
-
-      <!-- Desember -->
-      <div class="col-6 col-md-2 col-xl-2">
-        <div class="card-simran-subtle h-100 d-flex flex-column justify-content-between">
-          <span class="kpi-label">DESEMBER (TUTUP TA)</span>
-          <div class="mt-2">
-            <div class="h6 fw-bold font-mono tabular-nums mb-1" style="color: var(--apple-charcoal);">
-              Rp <?= number_format($rpa_data['des'] / 1e9, 2, ',', '.') ?> M
-            </div>
-            <div class="small text-muted font-mono tabular-nums text-truncate">Rp <?= number_format($rpa_data['des'], 0, ',', '.') ?></div>
           </div>
         </div>
       </div>
     </div>
   </div>
 
-  <!-- Top 5 Strategic Activities in Q4 Table -->
-  <?php if (!empty($rpa_data['top_q4_items'])): ?>
+  <!-- Top 5 Strategic Activities Table -->
+  <?php if (!empty($rpa_data['top_items'])): ?>
     <div class="p-4 pb-2">
       <div class="d-flex justify-content-between align-items-center mb-3">
         <div class="d-flex align-items-center gap-2">
           <span class="text-warning">★</span>
-          <h3 class="eyebrow mb-0" style="color: var(--apple-charcoal); font-size: 11.5px;">5 KEGIATAN PRIORITAS DENGAN RENCANA PENARIKAN TERBESAR DI Q4 (SEP - DES)</h3>
+          <h3 class="eyebrow mb-0" style="color: var(--apple-charcoal); font-size: 11.5px;">5 KEGIATAN PRIORITAS DENGAN ALOKASI RPA TERBESAR (T.A. <?= esc($selected_year['year']) ?>)</h3>
         </div>
         <span class="pill pill-neutral">Wajib Dikawal Pimpinan</span>
       </div>
@@ -253,25 +259,27 @@
             <tr>
               <th style="width: 110px;">Kode</th>
               <th>Nama Kegiatan / Akun</th>
-              <th class="text-end" style="width: 140px;">September</th>
-              <th class="text-end col-highlight" style="width: 140px;">Oktober (Puncak)</th>
-              <th class="text-end" style="width: 140px;">November</th>
-              <th class="text-end" style="width: 140px;">Desember</th>
-              <th class="text-end fw-bold" style="width: 160px;">Total Q4</th>
+              <th class="text-end" style="width: 120px;">TW I</th>
+              <th class="text-end" style="width: 120px;">TW II</th>
+              <th class="text-end" style="width: 120px;">TW III</th>
+              <th class="text-end" style="width: 120px;">TW IV</th>
+              <th class="text-end col-highlight" style="width: 145px;">Puncak (<?= esc($rpa_data['peak_name']) ?>)</th>
+              <th class="text-end fw-bold" style="width: 150px;">Total Pagu</th>
             </tr>
           </thead>
           <tbody>
-            <?php foreach ($rpa_data['top_q4_items'] as $item): ?>
+            <?php foreach ($rpa_data['top_items'] as $item): ?>
               <tr>
                 <td><span class="pill pill-neutral font-mono"><?= esc($item['activity_code']) ?></span></td>
-                <td class="fw-semibold text-truncate" style="max-width: 380px;" title="<?= esc($item['activity_name']) ?>">
+                <td class="fw-semibold text-truncate" style="max-width: 340px;" title="<?= esc($item['activity_name']) ?>">
                   <?= esc($item['activity_name']) ?>
                 </td>
-                <td class="text-end font-mono tabular-nums"><?= (float)$item['month_9'] > 0 ? number_format($item['month_9'], 0, ',', '.') : '-' ?></td>
-                <td class="text-end font-mono tabular-nums col-highlight"><?= (float)$item['month_10'] > 0 ? number_format($item['month_10'], 0, ',', '.') : '-' ?></td>
-                <td class="text-end font-mono tabular-nums"><?= (float)$item['month_11'] > 0 ? number_format($item['month_11'], 0, ',', '.') : '-' ?></td>
-                <td class="text-end font-mono tabular-nums"><?= (float)$item['month_12'] > 0 ? number_format($item['month_12'], 0, ',', '.') : '-' ?></td>
-                <td class="text-end font-mono tabular-nums fw-bold" style="color: var(--apple-charcoal);">Rp <?= number_format($item['q4_total'], 0, ',', '.') ?></td>
+                <td class="text-end font-mono tabular-nums"><?= (float)$item['q1_total'] > 0 ? number_format($item['q1_total'], 0, ',', '.') : '-' ?></td>
+                <td class="text-end font-mono tabular-nums"><?= (float)$item['q2_total'] > 0 ? number_format($item['q2_total'], 0, ',', '.') : '-' ?></td>
+                <td class="text-end font-mono tabular-nums"><?= (float)$item['q3_total'] > 0 ? number_format($item['q3_total'], 0, ',', '.') : '-' ?></td>
+                <td class="text-end font-mono tabular-nums"><?= (float)$item['q4_total'] > 0 ? number_format($item['q4_total'], 0, ',', '.') : '-' ?></td>
+                <td class="text-end font-mono tabular-nums col-highlight"><?= (float)$item['peak_val'] > 0 ? number_format($item['peak_val'], 0, ',', '.') : '-' ?></td>
+                <td class="text-end font-mono tabular-nums fw-bold" style="color: var(--apple-charcoal);">Rp <?= number_format($item['ceiling'], 0, ',', '.') ?></td>
               </tr>
             <?php endforeach; ?>
           </tbody>

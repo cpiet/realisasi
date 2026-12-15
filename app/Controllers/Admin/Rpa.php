@@ -27,7 +27,7 @@ class Rpa extends BaseController
             'period_total' => 0.0,
         ];
 
-        $period = (string)($this->request->getGet('period') ?? 'end4');
+        $period = (string)($this->request->getGet('period') ?? 'all');
         $keyword = trim((string)$this->request->getGet('q'));
 
         $allMonthNames = [
@@ -36,12 +36,8 @@ class Rpa extends BaseController
             9 => 'SEPTEMBER', 10 => 'OKTOBER', 11 => 'NOVEMBER', 12 => 'DESEMBER'
         ];
 
-        // Tampilan 4 bulan di akhir tahun (September s.d. Desember) secara default
+        // Tampilan 12 Bulan penuh secara default agar Triwulan I-IV terlihat sejak awal tahun
         switch ($period) {
-            case 'all':
-                $selectedMonths = range(1, 12);
-                $periodLabel = 'Semua Bulan (12 Bulan)';
-                break;
             case 'q1':
                 $selectedMonths = [1, 2, 3];
                 $periodLabel = 'Triwulan I (Jan - Mar)';
@@ -59,10 +55,14 @@ class Rpa extends BaseController
                 $periodLabel = 'Triwulan IV (Okt - Des)';
                 break;
             case 'end4':
-            default:
-                $period = 'end4';
                 $selectedMonths = [9, 10, 11, 12];
                 $periodLabel = '4 Bulan Terakhir (September - Desember)';
+                break;
+            case 'all':
+            default:
+                $period = 'all';
+                $selectedMonths = range(1, 12);
+                $periodLabel = 'Semua Bulan (12 Bulan)';
                 break;
         }
 
