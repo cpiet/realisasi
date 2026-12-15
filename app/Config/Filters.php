@@ -36,6 +36,7 @@ class Filters extends BaseFilters
         'performance'   => PerformanceMetrics::class,
         'auth'          => \App\Filters\AuthFilter::class,
         'role'          => \App\Filters\RoleFilter::class,
+        'module'        => \App\Filters\ModuleFilter::class,
         'fiscal_year'   => \App\Filters\FiscalYearFilter::class,
     ];
 

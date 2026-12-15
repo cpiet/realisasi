@@ -1,7 +1,17 @@
 <?php
   $currentRole = strtolower((string)session()->get('role'));
-  $canOperate = in_array($currentRole, ['admin', 'operator'], true);
   $isAdmin = $currentRole === 'admin';
+  $canPagu = \App\Models\UserModel::currentUserCan('pagu');
+  $canRpa = \App\Models\UserModel::currentUserCan('rpa');
+  $canRkakl = \App\Models\UserModel::currentUserCan('rkakl_archive');
+  $canKegiatan = \App\Models\UserModel::currentUserCan('kegiatan');
+  $canRealisasi = \App\Models\UserModel::currentUserCan('realisasi');
+  $canImportLra = \App\Models\UserModel::currentUserCan('import_lra');
+  $canIkpa = \App\Models\UserModel::currentUserCan('ikpa');
+  $canSbmAdmin = \App\Models\UserModel::currentUserCan('sbm_admin');
+  $canPerencanaan = $canPagu || $canRpa || $canRkakl;
+  $canRealisasiGroup = $canRealisasi || $canImportLra || $canIkpa;
+  $canOperate = $canPerencanaan || $canKegiatan || $canRealisasiGroup;
 
   // Pastikan daftar tahun dan tahun terpilih selalu konsisten di semua halaman
   $fyModel = new \App\Models\FiscalYearModel();
@@ -160,7 +170,7 @@
               <span>Dashboard</span>
             </a>
 
-            <?php if ($canOperate): ?>
+            <?php if ($canPerencanaan): ?>
               <!-- 2. Perencanaan (Dropdown) -->
               <?php $isPerencanaanActive = str_starts_with(uri_string(), 'admin/pagu') || str_starts_with(uri_string(), 'admin/rpa') || str_starts_with(uri_string(), 'admin/rkakl-archive'); ?>
               <div class="dropdown">
@@ -169,29 +179,41 @@
                   <span>Perencanaan</span>
                 </button>
                 <ul class="dropdown-menu shadow-sm">
-                  <li>
-                    <a class="dropdown-item <?= str_starts_with(uri_string(), 'admin/pagu') ? 'active' : '' ?>" href="<?= base_url('admin/pagu' . $yParam) ?>">
-                      <div class="fw-semibold"><i class="bi bi-bank me-2 text-primary"></i> Pagu DIPA &amp; Target RPD</div>
-                      <div class="small text-muted ps-4">Plafon Belanja 51, 52, 53 &amp; target TW</div>
-                    </a>
-                  </li>
-                  <li><hr class="dropdown-divider"></li>
-                  <li>
-                    <a class="dropdown-item <?= str_starts_with(uri_string(), 'admin/rpa') ? 'active' : '' ?>" href="<?= base_url('admin/rpa' . $yParam) ?>">
-                      <div class="fw-semibold"><i class="bi bi-table me-2 text-warning"></i> Rencana Penarikan (RPA)</div>
-                      <div class="small text-muted ps-4">Spreadsheet bulanan &amp; impor dokumen DIPA</div>
-                    </a>
-                  </li>
-                  <li><hr class="dropdown-divider"></li>
-                  <li>
-                    <a class="dropdown-item <?= str_starts_with(uri_string(), 'admin/rkakl-archive') ? 'active' : '' ?>" href="<?= base_url('admin/rkakl-archive') ?>">
-                      <div class="fw-semibold"><i class="bi bi-archive me-2 text-info"></i> Arsip &amp; Komparasi RKAKL</div>
-                      <div class="small text-muted ps-4">Database ADK SAKTI lintas tahun &amp; revisi</div>
-                    </a>
-                  </li>
+                  <?php if ($canPagu): ?>
+                    <li>
+                      <a class="dropdown-item <?= str_starts_with(uri_string(), 'admin/pagu') ? 'active' : '' ?>" href="<?= base_url('admin/pagu' . $yParam) ?>">
+                        <div class="fw-semibold"><i class="bi bi-bank me-2 text-primary"></i> Pagu DIPA &amp; Target RPD</div>
+                        <div class="small text-muted ps-4">Plafon Belanja 51, 52, 53 &amp; target TW</div>
+                      </a>
+                    </li>
+                  <?php endif; ?>
+                  <?php if ($canPagu && ($canRpa || $canRkakl)): ?>
+                    <li><hr class="dropdown-divider"></li>
+                  <?php endif; ?>
+                  <?php if ($canRpa): ?>
+                    <li>
+                      <a class="dropdown-item <?= str_starts_with(uri_string(), 'admin/rpa') ? 'active' : '' ?>" href="<?= base_url('admin/rpa' . $yParam) ?>">
+                        <div class="fw-semibold"><i class="bi bi-table me-2 text-warning"></i> Rencana Penarikan (RPA)</div>
+                        <div class="small text-muted ps-4">Spreadsheet bulanan &amp; impor dokumen DIPA</div>
+                      </a>
+                    </li>
+                  <?php endif; ?>
+                  <?php if ($canRpa && $canRkakl): ?>
+                    <li><hr class="dropdown-divider"></li>
+                  <?php endif; ?>
+                  <?php if ($canRkakl): ?>
+                    <li>
+                      <a class="dropdown-item <?= str_starts_with(uri_string(), 'admin/rkakl-archive') ? 'active' : '' ?>" href="<?= base_url('admin/rkakl-archive') ?>">
+                        <div class="fw-semibold"><i class="bi bi-archive me-2 text-info"></i> Arsip &amp; Komparasi RKAKL</div>
+                        <div class="small text-muted ps-4">Database ADK SAKTI lintas tahun &amp; revisi</div>
+                      </a>
+                    </li>
+                  <?php endif; ?>
                 </ul>
               </div>
+            <?php endif; ?>
 
+            <?php if ($canKegiatan): ?>
               <!-- 3. Kegiatan (Dropdown) -->
               <?php $isKegiatanActive = str_starts_with(uri_string(), 'kegiatan'); ?>
               <div class="dropdown">
@@ -215,7 +237,9 @@
                   </li>
                 </ul>
               </div>
+            <?php endif; ?>
 
+            <?php if ($canRealisasiGroup): ?>
               <!-- 4. Realisasi (Dropdown) -->
               <?php $isRealisasiActive = str_starts_with(uri_string(), 'admin/realisasi') || str_starts_with(uri_string(), 'admin/import') || str_starts_with(uri_string(), 'admin/ikpa'); ?>
               <div class="dropdown">
@@ -224,32 +248,40 @@
                   <span>Realisasi</span>
                 </button>
                 <ul class="dropdown-menu shadow-sm">
-                  <li>
-                    <a class="dropdown-item <?= str_starts_with(uri_string(), 'admin/realisasi') ? 'active' : '' ?>" href="<?= base_url('admin/realisasi' . $yParam) ?>">
-                      <div class="fw-semibold"><i class="bi bi-pencil-square me-2 text-info"></i> Input Cepat Realisasi SP2D</div>
-                      <div class="small text-muted ps-4">Pengisian matriks bulanan otomatis tersimpan</div>
-                    </a>
-                  </li>
-                  <li>
-                    <a class="dropdown-item <?= str_starts_with(uri_string(), 'admin/import') ? 'active' : '' ?>" href="<?= base_url('admin/import' . $yParam) ?>">
-                      <div class="fw-semibold"><i class="bi bi-file-earmark-excel me-2 text-success"></i> Import File LRA Excel</div>
-                      <div class="small text-muted ps-4">Validasi &amp; upsert laporan LRA Satker</div>
-                    </a>
-                  </li>
-                  <li><hr class="dropdown-divider"></li>
-                  <li>
-                    <a class="dropdown-item <?= str_starts_with(uri_string(), 'admin/ikpa') ? 'active' : '' ?>" href="<?= base_url('admin/ikpa' . $yParam) ?>">
-                      <div class="fw-semibold"><i class="bi bi-speedometer2 me-2 text-danger"></i> Kinerja IKPA Kemenkeu</div>
-                      <div class="small text-muted ps-4">Scorecard 7 indikator &amp; dispensasi SPM</div>
-                    </a>
-                  </li>
+                  <?php if ($canRealisasi): ?>
+                    <li>
+                      <a class="dropdown-item <?= str_starts_with(uri_string(), 'admin/realisasi') ? 'active' : '' ?>" href="<?= base_url('admin/realisasi' . $yParam) ?>">
+                        <div class="fw-semibold"><i class="bi bi-pencil-square me-2 text-info"></i> Input Cepat Realisasi SP2D</div>
+                        <div class="small text-muted ps-4">Pengisian matriks bulanan otomatis tersimpan</div>
+                      </a>
+                    </li>
+                  <?php endif; ?>
+                  <?php if ($canImportLra): ?>
+                    <li>
+                      <a class="dropdown-item <?= str_starts_with(uri_string(), 'admin/import') ? 'active' : '' ?>" href="<?= base_url('admin/import' . $yParam) ?>">
+                        <div class="fw-semibold"><i class="bi bi-file-earmark-excel me-2 text-success"></i> Import File LRA Excel</div>
+                        <div class="small text-muted ps-4">Validasi &amp; upsert laporan LRA Satker</div>
+                      </a>
+                    </li>
+                  <?php endif; ?>
+                  <?php if (($canRealisasi || $canImportLra) && $canIkpa): ?>
+                    <li><hr class="dropdown-divider"></li>
+                  <?php endif; ?>
+                  <?php if ($canIkpa): ?>
+                    <li>
+                      <a class="dropdown-item <?= str_starts_with(uri_string(), 'admin/ikpa') ? 'active' : '' ?>" href="<?= base_url('admin/ikpa' . $yParam) ?>">
+                        <div class="fw-semibold"><i class="bi bi-speedometer2 me-2 text-danger"></i> Kinerja IKPA Kemenkeu</div>
+                        <div class="small text-muted ps-4">Scorecard 7 indikator &amp; dispensasi SPM</div>
+                      </a>
+                    </li>
+                  <?php endif; ?>
                 </ul>
               </div>
             <?php endif; ?>
 
             <!-- 5. Referensi (SBM & Kamus Akun) -->
             <?php $isReferensiActive = uri_string() === 'sbm' || str_starts_with(uri_string(), 'sbm/') || str_starts_with(uri_string(), 'admin/sbm') || uri_string() === 'akun' || str_starts_with(uri_string(), 'akun/'); ?>
-            <?php if ($isAdmin): ?>
+            <?php if ($canSbmAdmin): ?>
               <div class="dropdown">
                 <button class="dropdown-toggle <?= $isReferensiActive ? 'active' : '' ?>" type="button" data-simran-dropdown="true" aria-expanded="false">
                   <i class="bi bi-book"></i>

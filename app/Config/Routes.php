@@ -22,12 +22,12 @@ $routes->get('akun/api/search', 'AccountCodes::apiSearch');
 $routes->get('akun/(:segment)', 'AccountCodes::detail/$1');
 $routes->get('kamus-akun', 'AccountCodes::index');
 
-// Data Kegiatan & Uraian Kegiatan (Akses Khusus: Administrator & Operator)
-$routes->get('kegiatan', 'Activities::index', ['filter' => ['auth', 'role:admin,operator']]);
-$routes->get('kegiatan/detail/(:num)', 'Activities::detail/$1', ['filter' => ['auth', 'role:admin,operator']]);
-$routes->get('kegiatan/uraian', 'ActivityDescriptions::index', ['filter' => ['auth', 'role:admin,operator']]);
-$routes->get('kegiatan/uraian/detail/(:num)', 'ActivityDescriptions::detail/$1', ['filter' => ['auth', 'role:admin,operator']]);
-$routes->get('api/kegiatan/search', 'Activities::search', ['filter' => ['auth', 'role:admin,operator']]);
+// Data Kegiatan & Uraian Kegiatan (Dinamis per-user module access)
+$routes->get('kegiatan', 'Activities::index', ['filter' => ['auth', 'module:kegiatan']]);
+$routes->get('kegiatan/detail/(:num)', 'Activities::detail/$1', ['filter' => ['auth', 'module:kegiatan']]);
+$routes->get('kegiatan/uraian', 'ActivityDescriptions::index', ['filter' => ['auth', 'module:kegiatan']]);
+$routes->get('kegiatan/uraian/detail/(:num)', 'ActivityDescriptions::detail/$1', ['filter' => ['auth', 'module:kegiatan']]);
+$routes->get('api/kegiatan/search', 'Activities::search', ['filter' => ['auth', 'module:kegiatan']]);
 
 // Authentication
 $routes->get('login', 'Auth::login');
@@ -40,35 +40,58 @@ $routes->group('account', ['filter' => 'auth'], static function ($routes) {
 
 // Operational routes: Administrator and Operator.
 $routes->group('admin', ['filter' => 'auth'], static function ($routes) {
-    $routes->group('', ['filter' => 'role:admin,operator'], static function ($routes) {
-        $routes->get('realisasi', 'Admin\Realizations::index');
-        $routes->post('realisasi/update-cell', 'Admin\Realizations::updateCell');
-        $routes->get('import', 'Admin\Imports::index');
-        $routes->post('import/preview', 'Admin\Imports::preview');
-        $routes->post('import/commit', 'Admin\Imports::commit');
-        $routes->get('import/history', 'Admin\Imports::history');
-        $routes->get('import/template', 'Admin\Imports::downloadTemplate');
-        $routes->get('rpa', 'Admin\Rpa::index');
-        $routes->get('rpa/detail/(:num)', 'Admin\Rpa::detail/$1');
-        $routes->post('rpa/import', 'Admin\Rpa::import');
-        $routes->get('ikpa', 'Admin\Ikpa::index');
-        $routes->post('ikpa/save', 'Admin\Ikpa::save');
-        $routes->post('ikpa/import-pdf', 'Admin\Ikpa::importPdf');
-        $routes->get('pagu', 'Admin\Settings::paguDipa');
-        $routes->post('settings/save-targets', 'Admin\Settings::saveTargets');
-        $routes->post('settings/save-pagu-dipa', 'Admin\Settings::savePaguDipa');
-        $routes->get('settings/export-excel', 'Admin\Settings::exportExcel');
+    // Realisasi Bulanan
+    $routes->get('realisasi', 'Admin\Realizations::index', ['filter' => 'module:realisasi']);
+    $routes->post('realisasi/update-cell', 'Admin\Realizations::updateCell', ['filter' => 'module:realisasi']);
 
-        // Arsip & Komparasi RKAKL Multi-Tahun (ADK SAKTI)
-        $routes->get('rkakl-archive', 'Admin\RkaklArchive::index');
-        $routes->post('rkakl-archive/inspect', 'Admin\RkaklArchive::inspect');
-        $routes->post('rkakl-archive/upload', 'Admin\RkaklArchive::upload');
-        $routes->post('rkakl-archive/upload-manual', 'Admin\RkaklArchive::uploadManual');
-        $routes->post('rkakl-archive/set-latest/(:num)', 'Admin\RkaklArchive::setLatest/$1');
-        $routes->post('rkakl-archive/delete/(:num)', 'Admin\RkaklArchive::delete/$1');
-        $routes->get('rkakl-archive/pdf/(:num)', 'Admin\RkaklArchive::downloadPdf/$1');
-        $routes->get('rkakl-archive/diff', 'Admin\RkaklArchive::diff');
-        $routes->get('rkakl-archive/export-excel', 'Admin\RkaklArchive::exportExcel');
+    // Import LRA / SP2D
+    $routes->get('import', 'Admin\Imports::index', ['filter' => 'module:import_lra']);
+    $routes->post('import/preview', 'Admin\Imports::preview', ['filter' => 'module:import_lra']);
+    $routes->post('import/commit', 'Admin\Imports::commit', ['filter' => 'module:import_lra']);
+    $routes->get('import/history', 'Admin\Imports::history', ['filter' => 'module:import_lra']);
+    $routes->get('import/template', 'Admin\Imports::downloadTemplate', ['filter' => 'module:import_lra']);
+
+    // Rencana Penarikan Anggaran (RPA)
+    $routes->get('rpa', 'Admin\Rpa::index', ['filter' => 'module:rpa']);
+    $routes->get('rpa/detail/(:num)', 'Admin\Rpa::detail/$1', ['filter' => 'module:rpa']);
+    $routes->post('rpa/import', 'Admin\Rpa::import', ['filter' => 'module:rpa_import']);
+
+    // IKPA Kemenkeu
+    $routes->get('ikpa', 'Admin\Ikpa::index', ['filter' => 'module:ikpa']);
+    $routes->post('ikpa/save', 'Admin\Ikpa::save', ['filter' => 'module:ikpa']);
+    $routes->post('ikpa/import-pdf', 'Admin\Ikpa::importPdf', ['filter' => 'module:ikpa']);
+
+    // Pagu DIPA & Target Triwulan
+    $routes->get('pagu', 'Admin\Settings::paguDipa', ['filter' => 'module:pagu']);
+    $routes->post('settings/save-targets', 'Admin\Settings::saveTargets', ['filter' => 'module:pagu']);
+    $routes->post('settings/save-pagu-dipa', 'Admin\Settings::savePaguDipa', ['filter' => 'module:pagu']);
+    $routes->get('settings/export-excel', 'Admin\Settings::exportExcel', ['filter' => 'module:pagu']);
+
+    // Arsip & Komparasi RKAKL Multi-Tahun (ADK SAKTI)
+    $routes->get('rkakl-archive', 'Admin\RkaklArchive::index', ['filter' => 'module:rkakl_archive']);
+    $routes->post('rkakl-archive/inspect', 'Admin\RkaklArchive::inspect', ['filter' => 'module:rkakl_archive']);
+    $routes->post('rkakl-archive/upload', 'Admin\RkaklArchive::upload', ['filter' => 'module:rkakl_archive']);
+    $routes->post('rkakl-archive/upload-manual', 'Admin\RkaklArchive::uploadManual', ['filter' => 'module:rkakl_archive']);
+    $routes->post('rkakl-archive/set-latest/(:num)', 'Admin\RkaklArchive::setLatest/$1', ['filter' => 'module:rkakl_archive']);
+    $routes->post('rkakl-archive/delete/(:num)', 'Admin\RkaklArchive::delete/$1', ['filter' => 'module:rkakl_archive']);
+    $routes->get('rkakl-archive/pdf/(:num)', 'Admin\RkaklArchive::downloadPdf/$1', ['filter' => 'module:rkakl_archive']);
+    $routes->get('rkakl-archive/diff', 'Admin\RkaklArchive::diff', ['filter' => 'module:rkakl_archive']);
+    $routes->get('rkakl-archive/export-excel', 'Admin\RkaklArchive::exportExcel', ['filter' => 'module:rkakl_archive']);
+
+    // Kelola Standar Biaya SBM
+    $routes->group('', ['filter' => 'module:sbm_admin'], static function ($routes) {
+        $routes->get('sbm', 'Admin\Sbm::index');
+        $routes->post('sbm/regulasi/create', 'Admin\Sbm::createRegulasi');
+        $routes->get('sbm/regulasi/(:num)', 'Admin\Sbm::regulasi/$1');
+        $routes->post('sbm/regulasi/update/(:num)', 'Admin\Sbm::updateRegulasi/$1');
+        $routes->post('sbm/regulasi/delete/(:num)', 'Admin\Sbm::deleteRegulasi/$1');
+        $routes->post('sbm/regulasi/(:num)/item/create', 'Admin\Sbm::createItem/$1');
+        $routes->get('sbm/item/(:num)', 'Admin\Sbm::item/$1');
+        $routes->post('sbm/item/update/(:num)', 'Admin\Sbm::updateItem/$1');
+        $routes->post('sbm/item/delete/(:num)', 'Admin\Sbm::deleteItem/$1');
+        $routes->post('sbm/item/(:num)/harga/create', 'Admin\Sbm::createHarga/$1');
+        $routes->post('sbm/harga/update/(:num)', 'Admin\Sbm::updateHarga/$1');
+        $routes->post('sbm/harga/delete/(:num)', 'Admin\Sbm::deleteHarga/$1');
     });
 
     $routes->group('', ['filter' => 'role:admin'], static function ($routes) {
@@ -83,24 +106,11 @@ $routes->group('admin', ['filter' => 'auth'], static function ($routes) {
         $routes->get('users', 'Admin\Users::index');
         $routes->post('users/create', 'Admin\Users::create');
         $routes->post('users/update/(:num)', 'Admin\Users::update/$1');
+        $routes->post('users/update-modules/(:num)', 'Admin\Users::updateModules/$1');
         $routes->post('users/update-pin/(:num)', 'Admin\Users::updatePin/$1');
         $routes->post('users/generate-pin/(:num)', 'Admin\Users::generatePin/$1');
         $routes->post('users/reset-password/(:num)', 'Admin\Users::resetPassword/$1');
         $routes->post('users/generate-token/(:num)', 'Admin\Users::generateToken/$1');
         $routes->post('users/delete/(:num)', 'Admin\Users::delete/$1');
-
-        // Kelola Standar Biaya SBM
-        $routes->get('sbm', 'Admin\Sbm::index');
-        $routes->post('sbm/regulasi/create', 'Admin\Sbm::createRegulasi');
-        $routes->get('sbm/regulasi/(:num)', 'Admin\Sbm::regulasi/$1');
-        $routes->post('sbm/regulasi/update/(:num)', 'Admin\Sbm::updateRegulasi/$1');
-        $routes->post('sbm/regulasi/delete/(:num)', 'Admin\Sbm::deleteRegulasi/$1');
-        $routes->post('sbm/regulasi/(:num)/item/create', 'Admin\Sbm::createItem/$1');
-        $routes->get('sbm/item/(:num)', 'Admin\Sbm::item/$1');
-        $routes->post('sbm/item/update/(:num)', 'Admin\Sbm::updateItem/$1');
-        $routes->post('sbm/item/delete/(:num)', 'Admin\Sbm::deleteItem/$1');
-        $routes->post('sbm/item/(:num)/harga/create', 'Admin\Sbm::createHarga/$1');
-        $routes->post('sbm/harga/update/(:num)', 'Admin\Sbm::updateHarga/$1');
-        $routes->post('sbm/harga/delete/(:num)', 'Admin\Sbm::deleteHarga/$1');
     });
 });

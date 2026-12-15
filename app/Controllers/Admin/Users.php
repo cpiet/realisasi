@@ -19,9 +19,12 @@ class Users extends BaseController
 
     public function index()
     {
+        UserModel::ensurePermissionsColumn();
+
         return view('admin/users/index', [
             'users' => $this->userModel->orderBy('id', 'ASC')->findAll(),
             'max_users' => self::MAX_USERS,
+            'modules' => UserModel::MODULES,
             'role_labels' => [
                 'admin' => 'Administrator',
                 'operator' => 'Operator',
@@ -157,6 +160,37 @@ class Users extends BaseController
         $this->userModel->update($id, ['login_token' => $newPin]);
 
         return redirect()->to(base_url('admin/users'))->with('success', 'PIN login 6-digit untuk ' . esc($user['name']) . ' (@' . esc($user['username']) . ') berhasil dibuat: ' . $newPin);
+    }
+
+    public function updateModules(int $id)
+    {
+        UserModel::ensurePermissionsColumn();
+        $user = $this->userModel->find($id);
+        if (!$user) {
+            return redirect()->back()->with('error', 'Pengguna tidak ditemukan.');
+        }
+
+        if (strtolower((string)$user['role']) === 'admin') {
+            return redirect()->to(base_url('admin/users'))->with('success', 'Administrator selalu memiliki akses penuh ke semua modul.');
+        }
+
+        $posted = $this->request->getPost('modules');
+        $allowedKeys = array_keys(UserModel::MODULES);
+        $selected = [];
+        if (is_array($posted)) {
+            foreach ($posted as $mod) {
+                if (is_string($mod) && in_array($mod, $allowedKeys, true)) {
+                    $selected[] = $mod;
+                }
+            }
+        }
+        $selected = array_values(array_unique($selected));
+
+        $this->userModel->update($id, [
+            'module_permissions' => json_encode($selected, JSON_UNESCAPED_UNICODE),
+        ]);
+
+        return redirect()->to(base_url('admin/users'))->with('success', 'Hak akses modul untuk ' . esc($user['name']) . ' (@' . esc($user['username']) . ') berhasil diperbarui.');
     }
 
     public function generateToken(int $id)

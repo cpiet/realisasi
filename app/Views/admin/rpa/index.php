@@ -245,15 +245,19 @@
   </div>
 
   <div class="d-flex align-items-center gap-2 flex-wrap">
-    <a href="<?= base_url('kegiatan/uraian?year=' . esc($fy['year'] ?? date('Y'))) ?>" class="btn-simran btn-sm border bg-white d-flex align-items-center gap-1 text-success fw-semibold" title="Buka 110 Rincian Operasional Kegiatan RKAKL">
-      <i class="bi bi-card-checklist"></i>
-      <span>Uraian Kegiatan (110 Giat)</span>
-    </a>
+    <?php if (\App\Models\UserModel::currentUserCan('kegiatan')): ?>
+      <a href="<?= base_url('kegiatan/uraian?year=' . esc($fy['year'] ?? date('Y'))) ?>" class="btn-simran btn-sm border bg-white d-flex align-items-center gap-1 text-success fw-semibold" title="Buka 110 Rincian Operasional Kegiatan RKAKL">
+        <i class="bi bi-card-checklist"></i>
+        <span>Uraian Kegiatan (110 Giat)</span>
+      </a>
+    <?php endif; ?>
 
-    <a href="<?= base_url('admin/pagu?year=' . esc($fy['year'] ?? date('Y'))) ?>" class="btn-simran btn-sm border bg-white d-flex align-items-center gap-1 text-primary fw-semibold" title="Atur Pagu Induk DIPA">
-      <i class="bi bi-bank"></i>
-      <span>Pagu DIPA</span>
-    </a>
+    <?php if (\App\Models\UserModel::currentUserCan('pagu')): ?>
+      <a href="<?= base_url('admin/pagu?year=' . esc($fy['year'] ?? date('Y'))) ?>" class="btn-simran btn-sm border bg-white d-flex align-items-center gap-1 text-primary fw-semibold" title="Atur Pagu Induk DIPA">
+        <i class="bi bi-bank"></i>
+        <span>Pagu DIPA</span>
+      </a>
+    <?php endif; ?>
 
     <div class="d-flex align-items-center gap-2">
       <span class="text-muted" style="font-size: 13px;">Tahun Anggaran:</span>
@@ -266,10 +270,12 @@
       </select>
     </div>
 
-    <button type="button" class="btn-simran btn-simran-primary d-flex align-items-center gap-1 shadow-sm" data-bs-toggle="modal" data-bs-target="#importRpaModal">
-      <i class="bi bi-cloud-arrow-up-fill"></i>
-      <span>Import PDF / Excel</span>
-    </button>
+    <?php if (\App\Models\UserModel::currentUserCan('rpa_import')): ?>
+      <button type="button" class="btn-simran btn-simran-primary d-flex align-items-center gap-1 shadow-sm" data-bs-toggle="modal" data-bs-target="#importRpaModal">
+        <i class="bi bi-cloud-arrow-up-fill"></i>
+        <span>Import PDF / Excel</span>
+      </button>
+    <?php endif; ?>
   </div>
 </div>
 
@@ -495,10 +501,14 @@
             <td colspan="<?= count($selectedMonths) + 5 ?>" class="text-center text-muted py-5 bg-white">
               <i class="bi bi-inbox fs-1 d-block mb-2 text-secondary opacity-50"></i>
               <div class="fw-bold text-dark fs-6 mb-1">Belum Ada Data RPA untuk T.A. <?= esc($fy['year'] ?? '') ?></div>
-              <div class="small text-muted mb-3">Silakan unggah dokumen PDF atau berkas Excel Rencana Penarikan Anggaran untuk tahun ini.</div>
-              <button type="button" class="btn-simran btn-simran-primary py-2 px-3 shadow-sm" data-bs-toggle="modal" data-bs-target="#importRpaModal">
-                <i class="bi bi-cloud-arrow-up-fill me-1"></i> Unggah Dokumen RPA T.A. <?= esc($fy['year'] ?? '') ?>
-              </button>
+              <?php if (\App\Models\UserModel::currentUserCan('rpa_import')): ?>
+                <div class="small text-muted mb-3">Silakan unggah dokumen PDF atau berkas Excel Rencana Penarikan Anggaran untuk tahun ini.</div>
+                <button type="button" class="btn-simran btn-simran-primary py-2 px-3 shadow-sm" data-bs-toggle="modal" data-bs-target="#importRpaModal">
+                  <i class="bi bi-cloud-arrow-up-fill me-1"></i> Unggah Dokumen RPA T.A. <?= esc($fy['year'] ?? '') ?>
+                </button>
+              <?php else: ?>
+                <div class="small text-muted mb-0">Data Rencana Penarikan Anggaran untuk tahun ini belum diunggah oleh Administrator/Operator.</div>
+              <?php endif; ?>
             </td>
           </tr>
         <?php else: ?>

@@ -97,6 +97,45 @@
           </div>
         </div>
 
+        <?php
+          $userModules = \App\Models\UserModel::parseUserModules($user);
+          $isUserAdmin = strtolower((string)($user['role'] ?? '')) === 'admin';
+        ?>
+        <div class="p-3 mb-3 rounded-3 border" style="background: #f8fafc;">
+          <div class="d-flex align-items-center justify-content-between mb-2">
+            <span class="small fw-bold text-dark"><i class="bi bi-shield-lock me-1 text-primary"></i>Hak Akses Modul</span>
+            <span class="badge bg-white text-secondary border" style="font-size: 10px;">
+              <?= $isUserAdmin ? 'Akses Penuh (Admin)' : count($userModules) . ' / ' . count($modules ?? []) . ' Modul Aktif' ?>
+            </span>
+          </div>
+          <?php if ($isUserAdmin): ?>
+            <div class="text-muted small" style="font-size: 12px;">
+              <i class="bi bi-check-circle-fill text-success me-1"></i>
+              Administrator selalu memiliki akses penuh ke seluruh modul dan pengaturan sistem.
+            </div>
+          <?php else: ?>
+            <form method="post" action="<?= base_url('admin/users/update-modules/' . $user['id']) ?>">
+              <?= csrf_field() ?>
+              <div class="row g-2 mb-2">
+                <?php foreach (($modules ?? []) as $modKey => $modLabel): ?>
+                  <?php $cbId = 'mod_' . (int)$user['id'] . '_' . $modKey; ?>
+                  <div class="col-12 col-sm-6">
+                    <div class="form-check">
+                      <input class="form-check-input" type="checkbox" name="modules[]" value="<?= esc($modKey) ?>" id="<?= esc($cbId) ?>" <?= in_array($modKey, $userModules, true) ? 'checked' : '' ?>>
+                      <label class="form-check-label small" for="<?= esc($cbId) ?>" style="font-size: 12px;">
+                        <?= esc($modLabel) ?>
+                      </label>
+                    </div>
+                  </div>
+                <?php endforeach; ?>
+              </div>
+              <div class="d-flex justify-content-end">
+                <button class="btn btn-sm btn-primary" type="submit">Simpan Hak Akses</button>
+              </div>
+            </form>
+          <?php endif; ?>
+        </div>
+
         <div class="d-flex gap-2 flex-wrap border-top pt-3">
           <?php if ((int)$user['id'] !== (int)session()->get('user_id')): ?>
             <form method="post" action="<?= base_url('admin/users/reset-password/' . $user['id']) ?>" class="d-flex gap-2 flex-grow-1">

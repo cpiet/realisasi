@@ -17,7 +17,13 @@
   </div>
 </div>
 
-<?php if (($kpi['realisasi'] ?? 0) <= 0 && in_array(session()->get('role'), ['admin', 'operator'], true)): ?>
+<?php
+  $canPagu = \App\Models\UserModel::currentUserCan('pagu');
+  $canRpa = \App\Models\UserModel::currentUserCan('rpa');
+  $canImportLra = \App\Models\UserModel::currentUserCan('import_lra');
+  $canKegiatan = \App\Models\UserModel::currentUserCan('kegiatan');
+?>
+<?php if (($kpi['realisasi'] ?? 0) <= 0 && ($canPagu || $canRpa || $canImportLra)): ?>
   <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 p-3 mb-4 rounded-3" style="background: var(--apple-blue-tint); border: 1px solid var(--apple-blue-border);">
     <div class="d-flex align-items-center gap-2">
       <i class="bi bi-info-circle-fill text-primary fs-5"></i>
@@ -27,9 +33,15 @@
       </div>
     </div>
     <div class="d-flex flex-wrap gap-2">
-      <a href="<?= base_url('admin/pagu?year=' . esc($selected_year['year'])) ?>" class="btn btn-sm btn-outline-primary rounded-pill px-3">1. Cek Pagu</a>
-      <a href="<?= base_url('admin/rpa?year=' . esc($selected_year['year'])) ?>" class="btn btn-sm btn-outline-primary rounded-pill px-3">2. Kelola RPA</a>
-      <a href="<?= base_url('admin/import?year=' . esc($selected_year['year'])) ?>" class="btn btn-sm btn-primary rounded-pill px-3">3. Import LRA</a>
+      <?php if ($canPagu): ?>
+        <a href="<?= base_url('admin/pagu?year=' . esc($selected_year['year'])) ?>" class="btn btn-sm btn-outline-primary rounded-pill px-3">1. Cek Pagu</a>
+      <?php endif; ?>
+      <?php if ($canRpa): ?>
+        <a href="<?= base_url('admin/rpa?year=' . esc($selected_year['year'])) ?>" class="btn btn-sm btn-outline-primary rounded-pill px-3">2. Kelola RPA</a>
+      <?php endif; ?>
+      <?php if ($canImportLra): ?>
+        <a href="<?= base_url('admin/import?year=' . esc($selected_year['year'])) ?>" class="btn btn-sm btn-primary rounded-pill px-3">3. Import LRA</a>
+      <?php endif; ?>
     </div>
   </div>
 <?php endif; ?>
@@ -40,7 +52,7 @@
   <div class="kpi-card kpi-blue">
     <div class="d-flex justify-content-between align-items-center mb-1">
       <span class="kpi-label">TOTAL PAGU <?= esc($selected_year['year']) ?></span>
-      <?php if (in_array(session()->get('role'), ['admin', 'operator'], true)): ?>
+      <?php if ($canPagu): ?>
         <a href="<?= base_url('admin/pagu') ?>?year=<?= esc($selected_year['year']) ?>" class="pill pill-blue" style="text-decoration: none;" title="Kelola Pagu DIPA">
           <i class="bi bi-pencil-fill me-1" style="font-size: 10px;"></i> Edit
         </a>
@@ -155,14 +167,18 @@
       </div>
     </div>
     <div class="d-flex align-items-center gap-2 flex-wrap">
-      <a href="<?= base_url('kegiatan/uraian?year=' . esc($selected_year['year'])) ?>" class="btn-simran btn-simran-sm" title="Lihat Rincian Operasional Kegiatan">
-        <i class="bi bi-card-checklist text-primary"></i>
-        <span>Uraian Kegiatan</span>
-      </a>
-      <a href="<?= base_url('admin/rpa?year=' . esc($selected_year['year'])) ?>" class="btn-simran btn-simran-sm btn-simran-primary" title="Buka Lembar Kerja RPA Lengkap">
-        <span>Buka Lembar Kerja RPA T.A. <?= esc($selected_year['year']) ?></span>
-        <span>→</span>
-      </a>
+      <?php if ($canKegiatan): ?>
+        <a href="<?= base_url('kegiatan/uraian?year=' . esc($selected_year['year'])) ?>" class="btn-simran btn-simran-sm" title="Lihat Rincian Operasional Kegiatan">
+          <i class="bi bi-card-checklist text-primary"></i>
+          <span>Uraian Kegiatan</span>
+        </a>
+      <?php endif; ?>
+      <?php if ($canRpa): ?>
+        <a href="<?= base_url('admin/rpa?year=' . esc($selected_year['year'])) ?>" class="btn-simran btn-simran-sm btn-simran-primary" title="Buka Lembar Kerja RPA Lengkap">
+          <span>Buka Lembar Kerja RPA T.A. <?= esc($selected_year['year']) ?></span>
+          <span>→</span>
+        </a>
+      <?php endif; ?>
     </div>
   </div>
 
@@ -299,7 +315,7 @@
       <h2 class="h6 fw-bold mb-0" style="color: var(--apple-charcoal);">Realisasi per Jenis Belanja</h2>
       <div class="text-muted small mt-0.5">Posisi data: <?= esc($posisi_text) ?></div>
     </div>
-    <?php if (in_array(session()->get('role'), ['admin', 'operator'], true)): ?>
+    <?php if ($canPagu): ?>
       <a href="<?= base_url('admin/pagu') ?>?year=<?= esc($selected_year['year']) ?>" class="btn-simran btn-simran-sm" title="Atur Pagu DIPA Belanja Pegawai, Barang, Modal">
         <i class="bi bi-pencil-square text-primary"></i>
         <span>Edit Pagu DIPA</span>
