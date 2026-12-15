@@ -22,6 +22,9 @@ $routes->get('akun/api/search', 'AccountCodes::apiSearch');
 $routes->get('akun/(:segment)', 'AccountCodes::detail/$1');
 $routes->get('kamus-akun', 'AccountCodes::index');
 
+// Buku Panduan Aplikasi (Manual Book Interaktif)
+$routes->get('panduan', 'Panduan::index');
+
 // Data Kegiatan & Uraian Kegiatan (Dinamis per-user module access)
 $routes->get('kegiatan', 'Activities::index', ['filter' => ['auth', 'module:kegiatan']]);
 $routes->get('kegiatan/detail/(:num)', 'Activities::detail/$1', ['filter' => ['auth', 'module:kegiatan']]);

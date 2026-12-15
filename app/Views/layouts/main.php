@@ -332,6 +332,12 @@
               </a>
             <?php endif; ?>
 
+            <!-- 5b. Buku Panduan (Manual Book) -->
+            <a href="<?= base_url('panduan' . $yParam) ?>" class="nav-link <?= uri_string() === 'panduan' ? 'active' : '' ?>">
+              <i class="bi bi-question-circle"></i>
+              <span>Panduan</span>
+            </a>
+
             <!-- 6. Sistem / Pengaturan (Khusus Admin) -->
             <?php if ($isAdmin): ?>
               <?php $isSistemActive = str_starts_with(uri_string(), 'admin/users') || str_starts_with(uri_string(), 'admin/settings'); ?>
