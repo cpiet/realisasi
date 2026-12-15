@@ -73,13 +73,15 @@
           </a>
         </div>
 
-        <!-- Center macOS Cupertino Search Pill -->
-        <div class="search-pill-wrapper d-none d-md-block">
-          <span class="search-pill-icon"><i class="bi bi-search"></i></span>
-          <input type="text" id="globalSearchInput" class="search-pill-input" placeholder="Cari kegiatan, akun, program..." autocomplete="off">
-          <kbd class="search-kbd">⌘K</kbd>
-          <div id="searchResultsBox" class="search-results-box" style="display: none;"></div>
-        </div>
+        <!-- Center macOS Cupertino Search Pill (khusus pengguna dengan akses Kegiatan) -->
+        <?php if ($canKegiatan): ?>
+          <div class="search-pill-wrapper d-none d-md-block">
+            <span class="search-pill-icon"><i class="bi bi-search"></i></span>
+            <input type="text" id="globalSearchInput" class="search-pill-input" placeholder="Cari kegiatan, akun, program..." autocomplete="off">
+            <kbd class="search-kbd">⌘K</kbd>
+            <div id="searchResultsBox" class="search-results-box" style="display: none;"></div>
+          </div>
+        <?php endif; ?>
 
         <!-- Right Utilities & Profile -->
         <div class="topbar-actions">
@@ -142,11 +144,13 @@
       <!-- Bottom Navigation Row (Segmented Controls) -->
       <div class="collapse d-lg-block" id="simranNavigation">
         
-        <!-- Mobile Search (shown only when drawer opened on small screens) -->
-        <div class="d-md-none mobile-search-box position-relative my-2">
-          <span class="search-pill-icon"><i class="bi bi-search"></i></span>
-          <input type="text" id="globalSearchInputMobile" class="search-pill-input" placeholder="Cari kegiatan, akun, program..." autocomplete="off">
-        </div>
+        <?php if ($canKegiatan): ?>
+          <!-- Mobile Search (shown only when drawer opened on small screens) -->
+          <div class="d-md-none mobile-search-box position-relative my-2">
+            <span class="search-pill-icon"><i class="bi bi-search"></i></span>
+            <input type="text" id="globalSearchInputMobile" class="search-pill-input" placeholder="Cari kegiatan, akun, program..." autocomplete="off">
+          </div>
+        <?php endif; ?>
 
         <!-- Mobile Year Switcher (shown only on phones) -->
         <?php if (!empty($navYears)): ?>
@@ -370,20 +374,6 @@
               </div>
             <?php endif; ?>
           </nav>
-
-          <!-- Desktop Year Switcher in Nav Bar -->
-          <?php if (!empty($navYears)): ?>
-            <div class="year-switcher-pill d-none d-lg-inline-flex">
-              <span class="text-secondary" style="font-size: 11.5px;">T.A.:</span>
-              <select id="globalNavYearSelect" onchange="window.simranSwitchYear(this.value)">
-                <?php foreach ($navYears as $fyItem): ?>
-                  <option value="<?= $fyItem['year'] ?>" <?= ($navYearVal == $fyItem['year']) ? 'selected' : '' ?>>
-                    <?= esc($fyItem['name']) ?> <?= !empty($fyItem['is_active']) ? '★' : '' ?>
-                  </option>
-                <?php endforeach; ?>
-              </select>
-            </div>
-          <?php endif; ?>
         </div>
 
       </div>
