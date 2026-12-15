@@ -60,8 +60,8 @@ class SbmRepository
         if ($year !== null && $year > 0) {
             $byYear = $this->db->table('sbm_regulasi')
                 ->where('tahun_anggaran', $year)
+                ->where('punya_nominal', 1)
                 ->where('status !=', 'dicabut')
-                ->orderBy('punya_nominal', 'DESC')
                 ->orderBy('id', 'DESC')
                 ->get(1)->getRowArray();
             if ($byYear) {
