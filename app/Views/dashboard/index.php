@@ -478,7 +478,7 @@
       <span class="font-mono fw-bold" style="color: var(--apple-red);"><?= isset($ikpa_raw['dispensasi']) && $ikpa_raw['dispensasi'] > 0 ? '−' . number_format((float)$ikpa_raw['dispensasi'], 2, ',', '.') : '0' ?></span>
       <span class="text-muted">(faktor pengurang)</span>
     </div>
-    <?php if (in_array(session()->get('role'), ['admin', 'operator'], true)): ?>
+    <?php if (\App\Models\UserModel::currentUserCan('ikpa')): ?>
       <a href="<?= base_url('admin/ikpa') ?>?year=<?= $selected_year['year'] ?>" class="btn-simran btn-simran-sm">
         <i class="bi bi-arrow-repeat text-primary"></i>
         <span>Perbarui Nilai IKPA</span>

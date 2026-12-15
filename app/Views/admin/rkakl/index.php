@@ -78,6 +78,10 @@
     transform: rotate(90deg);
     color: #0d6efd;
   }
+  @media (max-width: 576px) {
+    .sakti-tree-table { font-size: 11.5px; }
+    .sakti-tree-table th:first-child { min-width: 270px !important; }
+  }
 </style>
 
 <!-- Header -->

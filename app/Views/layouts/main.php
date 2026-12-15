@@ -12,7 +12,6 @@
   $canSbmAdmin = \App\Models\UserModel::currentUserCan('sbm_admin');
   $canPerencanaan = $canPagu || $canRpa || $canRkaklView || $canRkakl;
   $canRealisasiGroup = $canRealisasi || $canImportLra || $canIkpa;
-  $canOperate = $canPerencanaan || $canKegiatan || $canRealisasiGroup;
 
   // Pastikan daftar tahun dan tahun terpilih selalu konsisten di semua halaman
   $fyModel = new \App\Models\FiscalYearModel();

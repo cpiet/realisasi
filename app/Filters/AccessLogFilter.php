@@ -20,7 +20,7 @@ class AccessLogFilter implements FilterInterface
             return;
         }
 
-        $uri = trim($request->getUri()->getPath(), '/');
+        $uri = trim(uri_string(), '/');
         if ($uri === '') {
             $uri = 'dashboard';
         }

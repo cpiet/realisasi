@@ -7,7 +7,7 @@ use App\Models\UserModel;
 
 class Users extends BaseController
 {
-    private const MAX_USERS = 3;
+    private const MAX_USERS = 20;
     private const ROLES = ['admin', 'operator', 'pimpinan'];
 
     protected UserModel $userModel;
@@ -36,7 +36,7 @@ class Users extends BaseController
     public function create()
     {
         if ($this->userModel->countAllResults() >= self::MAX_USERS) {
-            return redirect()->back()->with('error', 'Maksimal hanya tiga pengguna yang dapat dibuat.');
+            return redirect()->back()->with('error', 'Maksimal ' . self::MAX_USERS . ' pengguna yang dapat dibuat.');
         }
 
         $username = strtolower(trim((string)$this->request->getPost('username')));
