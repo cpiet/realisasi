@@ -3,13 +3,14 @@
   $isAdmin = $currentRole === 'admin';
   $canPagu = \App\Models\UserModel::currentUserCan('pagu');
   $canRpa = \App\Models\UserModel::currentUserCan('rpa');
+  $canRkaklView = \App\Models\UserModel::currentUserCan('rkakl');
   $canRkakl = \App\Models\UserModel::currentUserCan('rkakl_archive');
   $canKegiatan = \App\Models\UserModel::currentUserCan('kegiatan');
   $canRealisasi = \App\Models\UserModel::currentUserCan('realisasi');
   $canImportLra = \App\Models\UserModel::currentUserCan('import_lra');
   $canIkpa = \App\Models\UserModel::currentUserCan('ikpa');
   $canSbmAdmin = \App\Models\UserModel::currentUserCan('sbm_admin');
-  $canPerencanaan = $canPagu || $canRpa || $canRkakl;
+  $canPerencanaan = $canPagu || $canRpa || $canRkaklView || $canRkakl;
   $canRealisasiGroup = $canRealisasi || $canImportLra || $canIkpa;
   $canOperate = $canPerencanaan || $canKegiatan || $canRealisasiGroup;
 
@@ -172,7 +173,7 @@
 
             <?php if ($canPerencanaan): ?>
               <!-- 2. Perencanaan (Dropdown) -->
-              <?php $isPerencanaanActive = str_starts_with(uri_string(), 'admin/pagu') || str_starts_with(uri_string(), 'admin/rpa') || str_starts_with(uri_string(), 'admin/rkakl-archive'); ?>
+              <?php $isPerencanaanActive = str_starts_with(uri_string(), 'admin/pagu') || str_starts_with(uri_string(), 'admin/rpa') || uri_string() === 'admin/rkakl' || str_starts_with(uri_string(), 'admin/rkakl-archive'); ?>
               <div class="dropdown">
                 <button class="dropdown-toggle <?= $isPerencanaanActive ? 'active' : '' ?>" type="button" data-simran-dropdown="true" aria-expanded="false">
                   <i class="bi bi-bank"></i>
@@ -187,7 +188,7 @@
                       </a>
                     </li>
                   <?php endif; ?>
-                  <?php if ($canPagu && ($canRpa || $canRkakl)): ?>
+                  <?php if ($canPagu && ($canRpa || $canRkaklView || $canRkakl)): ?>
                     <li><hr class="dropdown-divider"></li>
                   <?php endif; ?>
                   <?php if ($canRpa): ?>
@@ -198,7 +199,18 @@
                       </a>
                     </li>
                   <?php endif; ?>
-                  <?php if ($canRpa && $canRkakl): ?>
+                  <?php if ($canRpa && ($canRkaklView || $canRkakl)): ?>
+                    <li><hr class="dropdown-divider"></li>
+                  <?php endif; ?>
+                  <?php if ($canRkaklView): ?>
+                    <li>
+                      <a class="dropdown-item <?= uri_string() === 'admin/rkakl' ? 'active' : '' ?>" href="<?= base_url('admin/rkakl' . $yParam) ?>">
+                        <div class="fw-semibold"><i class="bi bi-diagram-3 me-2 text-success"></i> Rincian Kertas Kerja (RKAKL)</div>
+                        <div class="small text-muted ps-4">Tree detail SAKTI s.d. item &amp; upload revisi</div>
+                      </a>
+                    </li>
+                  <?php endif; ?>
+                  <?php if ($canRkaklView && $canRkakl): ?>
                     <li><hr class="dropdown-divider"></li>
                   <?php endif; ?>
                   <?php if ($canRkakl): ?>

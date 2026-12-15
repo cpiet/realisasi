@@ -56,6 +56,10 @@ $routes->group('admin', ['filter' => 'auth'], static function ($routes) {
     $routes->get('rpa/detail/(:num)', 'Admin\Rpa::detail/$1', ['filter' => 'module:rpa']);
     $routes->post('rpa/import', 'Admin\Rpa::import', ['filter' => 'module:rpa_import']);
 
+    // Rincian Kertas Kerja (RKAKL) — Tree SAKTI & Upload Revisi Terarsip
+    $routes->get('rkakl', 'Admin\Rkakl::index', ['filter' => 'module:rkakl']);
+    $routes->post('rkakl/upload', 'Admin\Rkakl::upload', ['filter' => 'module:rkakl_upload']);
+
     // IKPA Kemenkeu
     $routes->get('ikpa', 'Admin\Ikpa::index', ['filter' => 'module:ikpa']);
     $routes->post('ikpa/save', 'Admin\Ikpa::save', ['filter' => 'module:ikpa']);

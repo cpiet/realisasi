@@ -19,6 +19,8 @@ class UserModel extends Model
     public const MODULES = [
         'rpa'           => 'RPA — Lihat Lembar Kerja',
         'rpa_import'    => 'RPA — Import / Revisi Dokumen',
+        'rkakl'         => 'RKAKL — Lihat Rincian Kertas Kerja',
+        'rkakl_upload'  => 'RKAKL — Upload & Revisi ADK',
         'pagu'          => 'Pagu DIPA & Target RPD',
         'rkakl_archive' => 'Arsip & Komparasi RKAKL',
         'kegiatan'      => 'Kegiatan & Uraian Kegiatan',
@@ -60,10 +62,10 @@ class UserModel extends Model
             return array_keys(self::MODULES);
         }
         if ($role === 'operator') {
-            return ['rpa', 'rpa_import', 'pagu', 'rkakl_archive', 'kegiatan', 'realisasi', 'import_lra', 'ikpa'];
+            return ['rpa', 'rpa_import', 'rkakl', 'rkakl_upload', 'pagu', 'rkakl_archive', 'kegiatan', 'realisasi', 'import_lra', 'ikpa'];
         }
         // pimpinan / viewer
-        return ['rpa', 'rkakl_archive', 'kegiatan'];
+        return ['rpa', 'rkakl', 'rkakl_archive', 'kegiatan'];
     }
 
     /**

@@ -514,6 +514,38 @@ class RkaklArchiveRepository
         ];
     }
 
+    /**
+     * Get all revision snapshots for a given fiscal year, latest first.
+     *
+     * @return list<array<string, mixed>>
+     */
+    public function getSnapshotsByYear(int $year): array
+    {
+        $stmt = $this->pdo->prepare('SELECT * FROM rkakl_snapshots WHERE year = ? ORDER BY is_latest DESC, id DESC');
+        $stmt->execute([$year]);
+        return $stmt->fetchAll();
+    }
+
+    /**
+     * Fetch all RKAKL items for a snapshot ordered by SAKTI hierarchy.
+     *
+     * @return list<array<string, mixed>>
+     */
+    public function getSnapshotItems(int $snapshotId, string $jenis = 'all'): array
+    {
+        $sql = 'SELECT * FROM rkakl_items WHERE snapshot_id = ?';
+        $params = [$snapshotId];
+        if (in_array($jenis, ['51', '52', '53'], true)) {
+            $sql .= ' AND jenis_belanja = ?';
+            $params[] = $jenis;
+        }
+        $sql .= ' ORDER BY kdprogram ASC, kdgiat ASC, kdoutput ASC, kdsoutput ASC, kdkmpnen ASC, kdskmpnen ASC, kdakun ASC, CAST(noitem AS INTEGER) ASC, id ASC';
+
+        $stmt = $this->pdo->prepare($sql);
+        $stmt->execute($params);
+        return $stmt->fetchAll();
+    }
+
     /** @return array<string, array<string, mixed>> */
     private function groupItemsByKey(int $snapshotId): array
     {
