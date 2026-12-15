@@ -119,5 +119,8 @@ $routes->group('admin', ['filter' => 'auth'], static function ($routes) {
         $routes->post('users/reset-password/(:num)', 'Admin\Users::resetPassword/$1');
         $routes->post('users/generate-token/(:num)', 'Admin\Users::generateToken/$1');
         $routes->post('users/delete/(:num)', 'Admin\Users::delete/$1');
+        $routes->get('logs', 'Admin\Logs::index');
+        $routes->get('logs/export', 'Admin\Logs::exportCsv');
+        $routes->post('logs/prune', 'Admin\Logs::prune');
     });
 });

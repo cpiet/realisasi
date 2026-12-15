@@ -340,7 +340,7 @@
 
             <!-- 6. Sistem / Pengaturan (Khusus Admin) -->
             <?php if ($isAdmin): ?>
-              <?php $isSistemActive = str_starts_with(uri_string(), 'admin/users') || str_starts_with(uri_string(), 'admin/settings'); ?>
+              <?php $isSistemActive = str_starts_with(uri_string(), 'admin/users') || str_starts_with(uri_string(), 'admin/settings') || str_starts_with(uri_string(), 'admin/logs'); ?>
               <div class="dropdown">
                 <button class="dropdown-toggle <?= $isSistemActive ? 'active' : '' ?>" type="button" data-simran-dropdown="true" aria-expanded="false">
                   <i class="bi bi-gear"></i>
@@ -358,6 +358,13 @@
                     <a class="dropdown-item <?= str_starts_with(uri_string(), 'admin/settings') ? 'active' : '' ?>" href="<?= base_url('admin/settings' . $yParam) ?>">
                       <div class="fw-semibold"><i class="bi bi-sliders me-2 text-secondary"></i> Pengaturan &amp; Backup</div>
                       <div class="small text-muted ps-4">Multi-tahun &amp; unduh backup database</div>
+                    </a>
+                  </li>
+                  <li><hr class="dropdown-divider"></li>
+                  <li>
+                    <a class="dropdown-item <?= str_starts_with(uri_string(), 'admin/logs') ? 'active' : '' ?>" href="<?= base_url('admin/logs') ?>">
+                      <div class="fw-semibold"><i class="bi bi-clock-history me-2 text-info"></i> Log Aktivitas &amp; Akses</div>
+                      <div class="small text-muted ps-4">Rekaman waktu, IP, login &amp; halaman diakses</div>
                     </a>
                   </li>
                 </ul>

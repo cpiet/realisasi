@@ -37,6 +37,7 @@ class Filters extends BaseFilters
         'auth'          => \App\Filters\AuthFilter::class,
         'role'          => \App\Filters\RoleFilter::class,
         'module'        => \App\Filters\ModuleFilter::class,
+        'access_log'    => \App\Filters\AccessLogFilter::class,
         'fiscal_year'   => \App\Filters\FiscalYearFilter::class,
     ];
 
@@ -81,6 +82,7 @@ class Filters extends BaseFilters
         ],
         'after' => [
             'secureheaders',
+            'access_log',
         ],
     ];
 
